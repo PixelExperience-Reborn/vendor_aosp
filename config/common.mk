@@ -137,6 +137,15 @@ PRODUCT_PRODUCT_PROPERTIES += \
 PRODUCT_PACKAGES += \
     Launcher3QuickStep
 
+# Wallpaper & style (AOSP ThemePicker) as on Pixel: wallpaper colors and the
+# Monet color choices, themed icons, icon shape, app grid and dark theme. It
+# is a system_ext privileged app; its privileged permissions are listed in
+# privapp-permissions-com.android.wallpaper.xml (enforced privapp allowlist).
+PRODUCT_PACKAGES += \
+    ThemePicker
+PRODUCT_COPY_FILES += \
+    vendor/aosp/config/permissions/privapp-permissions-com.android.wallpaper.xml:$(TARGET_COPY_OUT_SYSTEM_EXT)/etc/permissions/privapp-permissions-com.android.wallpaper.xml
+
 # GMS alone does not supply audited SystemUIGoogle/NexusLauncherRelease
 # modules. Never request preopt of absent or unreviewed privileged Google apps.
 ifeq ($(WITH_GMS),true)
@@ -166,11 +175,17 @@ PRODUCT_PRODUCT_PROPERTIES += \
     ro.setupwizard.enterprise_mode=1 \
     ro.setupwizard.rotation_locked=true \
     setupwizard.enable_assist_gesture_training=true \
-    setupwizard.theme=glif_v3_light \
+    setupwizard.theme=glif_expressive \
     setupwizard.feature.baseline_setupwizard_enabled=true \
     setupwizard.feature.skip_button_use_mobile_data.carrier1839=true \
     setupwizard.feature.show_pai_screen_in_main_flow.carrier1839=false \
     setupwizard.feature.show_pixel_tos=false
+
+# Setup wizard as on Pixel: Material 3 Expressive theme that follows the dark
+# theme (glif_expressive), the wallpaper (Monet) colors through the partner
+# package and the PixelExperience welcome screen (vendor/aosp/setupwizard).
+PRODUCT_PACKAGES += \
+    PixelExperienceSetupWizard
 endif
 
 # StorageManager configuration

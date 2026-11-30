@@ -6,4 +6,15 @@
     <integer name="config_multiuserMaximumUsers">4</integer>
     <!-- Long press of the power button also works with the screen off. -->
     <bool name="config_supportLongPressPowerWhenNonInteractive">true</bool>
+    <!-- Pixel look: adaptive icons are cut to a circle everywhere (launcher,
+         Settings, share sheet); Android 17 itself uses a rounded square. The
+         launcher follows this mask unless a shape is picked in Wallpaper & style. -->
+    <string name="config_icon_mask" translatable="false">M50 0C77.6 0 100 22.4 100 50C100 77.6 77.6 100 50 100C22.4 100 0 77.6 0 50C0 22.4 22.4 0 50 0Z</string>
+    <!-- Pixel look: Google Sans for headlines, text and the clock. The families
+         are the named families of vendor/aosp/fonts/fonts_customization.xml. -->
+    <string name="config_headlineFontFamily" translatable="false">google-sans</string>
+    <string name="config_headlineFontFamilyMedium" translatable="false">google-sans-medium</string>
+    <string name="config_bodyFontFamily" translatable="false">google-sans-text</string>
+    <string name="config_bodyFontFamilyMedium" translatable="false">google-sans-text-medium</string>
+    <string name="config_clockFontFamily" translatable="false">google-sans-clock</string>
 </resources>

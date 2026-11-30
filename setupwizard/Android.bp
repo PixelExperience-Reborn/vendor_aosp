@@ -1,0 +1,26 @@
+// SPDX-FileCopyrightText: PixelExperience-Reborn
+// SPDX-License-Identifier: Apache-2.0
+//
+// PixelExperience part of the Google setup wizard (MindTheGapps SetupWizard):
+// - the partner customization package (action PARTNER_CUSTOMIZATION) whose
+//   resources turn on the dynamic (Monet) colors of the setup wizard, as the
+//   Pixel partner package does;
+// - the PixelExperience welcome screen (action OEM_PRE_SETUP).
+
+android_app {
+    name: "PixelExperienceSetupWizard",
+    srcs: ["src/**/*.java"],
+    resource_dirs: ["res"],
+    manifest: "AndroidManifest.xml",
+    platform_apis: true,
+    system_ext_specific: true,
+    static_libs: [
+        "androidx.annotation_annotation",
+        "setupcompat",
+        "setupdesign",
+    ],
+    // The setup wizard reads the partner resources by name.
+    optimize: {
+        enabled: false,
+    },
+}
