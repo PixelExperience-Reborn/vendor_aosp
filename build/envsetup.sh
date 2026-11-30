@@ -233,8 +233,10 @@ function breakfast()
         "Version=$(get_build_var CUSTOM_VERSION)" \
         "Android=$(get_build_var PLATFORM_VERSION) (${TARGET_RELEASE:-$release})" \
         "Security patch=$(get_build_var PLATFORM_SECURITY_PATCH)" \
+        "Vendor security patch=$(get_build_var VENDOR_SECURITY_PATCH)" \
         "Google apps=$(get_build_var CUSTOM_GAPPS)" \
         "Maintainer=$(get_build_var CUSTOM_MAINTAINER)" \
+        "Release type=$(get_build_var CUSTOM_BUILD_TYPE)" \
         "Build type=$(get_build_var TARGET_BUILD_VARIANT)" \
         "Build ID=$(get_build_var BUILD_ID)"
 }
