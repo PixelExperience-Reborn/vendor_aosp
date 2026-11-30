@@ -131,15 +131,51 @@ def create(ota, output):
     return original
 
 
+def human_size(size):
+    for unit in ('B', 'KiB', 'MiB', 'GiB'):
+        if size < 1024 or unit == 'GiB':
+            return f'{size:.2f} {unit}' if unit != 'B' else f'{size} B'
+        size /= 1024
+    return f'{size:.2f} GiB'
+
+
+def summary(output, digest, info):
+    """The PixelExperience-Reborn banner of the finished package (tools/pe_banner.py)."""
+    output = Path(output)
+    rows = [(k, v) for k, v in info if v]
+    rows += [('Package', output.name), ('Path', str(output.resolve())),
+             ('Size', human_size(output.stat().st_size)), ('SHA-256', digest)]
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    try:
+        from pe_banner import render  # noqa: E402
+    except ImportError:
+        width = max(len(k) for k, _ in rows)
+        print('PixelExperience build completed')
+        for key, value in rows:
+            print(f'  {key.ljust(width)} : {value}')
+        return
+    color = sys.stdout.isatty() and os.environ.get('NO_COLOR') is None
+    print(render('PixelExperience build completed', rows, 0, color))
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--ota', required=True, help='AOSP generated OTA ZIP')
     parser.add_argument('--output', required=True, help='PixelExperience_*.zip in PRODUCT_OUT')
+    parser.add_argument('--info', action='append', default=[], metavar='KEY=VALUE',
+                        help='a line of the build summary printed after the copy')
     args = parser.parse_args(argv)
+    info = []
+    for item in args.info:
+        key, sep, value = item.partition('=')
+        if not sep or not key:
+            parser.error(f'--info needs KEY=VALUE: {item!r}')
+        info.append((key, value.strip()))
     try:
-        create(args.ota, args.output)
+        digest = create(args.ota, args.output)
     except (OSError, ValueError) as exc:
         parser.exit(1, 'ERROR: ' + str(exc) + '\n')
+    summary(args.output, digest, info)
     return 0
 
 

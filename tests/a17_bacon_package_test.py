@@ -3,6 +3,7 @@
 """Hermetic offline tests of PE's Android 17 bacon packaging adapter."""
 import hashlib
 import importlib.util
+import re
 import os
 from pathlib import Path
 import subprocess
@@ -148,10 +149,19 @@ class Packaging(unittest.TestCase):
         (build_root / 'vendor/aosp/build/tasks').mkdir(parents=True)
         import shutil
         shutil.copy2(ROOT / 'tools/a17_bacon_package.py', build_root / 'vendor/aosp/tools')
+        shutil.copy2(ROOT / 'tools/pe_banner.py', build_root / 'vendor/aosp/tools')
         shutil.copy2(ROOT / 'build/tasks/bacon.mk', build_root / 'vendor/aosp/build/tasks')
         mk = build_root / 'Makefile'
         mk.write_text('PRODUCT_OUT := '+str(self.root)+'\n'
                       'CUSTOM_VERSION := PixelExperience_mondrian-17.0-TEST-BETA\n'
+                      'TARGET_DEVICE := mondrian\n'
+                      'PRODUCT_MODEL := POCO F5 Pro\n'
+                      'CUSTOM_BUILD_TYPE := OFFICIAL\n'
+                      'TARGET_BUILD_VARIANT := userdebug\n'
+                      'PLATFORM_VERSION := 17\n'
+                      'PLATFORM_SECURITY_PATCH := 2026-09-01\n'
+                      'CUSTOM_GAPPS := MindTheGapps\n'
+                      'CUSTOM_MAINTAINER := LF5\n'
                       'INTERNAL_OTA_PACKAGE_TARGET := '+str(self.ota)+'\n'
                       '.PHONY: otapackage\n'
                       'otapackage: '+str(self.ota)+'\n'
@@ -160,6 +170,19 @@ class Packaging(unittest.TestCase):
                            stdout=subprocess.PIPE,stderr=subprocess.PIPE,text=True)
         self.assertEqual(p.returncode,0,p.stdout+'\n'+p.stderr)
         self.assertEqual(self.out.read_bytes(),self.ota.read_bytes())
+        # The CI script finds the package by this line.
+        self.assertIn('PE package: '+str(self.out), p.stdout)
+        # The summary of the package: build information, size and checksum.
+        self.assertIn('PixelExperience build completed', p.stdout)
+        banner = p.stdout.split('PixelExperience build completed', 1)[1]
+        for line in ('Device', 'mondrian (POCO F5 Pro)'), ('Build type', 'OFFICIAL userdebug'), \
+                    ('Android', '17'), ('Security patch', '2026-09-01'), \
+                    ('Google apps', 'MindTheGapps'), ('Maintainer', 'LF5'), \
+                    ('Package', self.out.name), ('SHA-256', bacon.sha256(self.ota)):
+            self.assertRegex(banner, r'(?m)^  ' + re.escape(line[0]) + r' +: ' + re.escape(line[1]) + r'$')
+        # Values the product does not set are left out (BUILD_ID, vendor SPL).
+        self.assertNotIn('Vendor security patch', banner)
+        self.assertNotIn('()', banner)
 
     def test_make_refuses_unavailable_aosp_target(self):
         build_root=self.root / 'nomake'
