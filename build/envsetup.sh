@@ -149,13 +149,9 @@ function brunch()
     local start=$SECONDS
     mka bacon
     local ret=$?
-    local package="$(get_build_var PRODUCT_OUT)/$(get_build_var CUSTOM_VERSION).zip"
+    # bacon itself prints the package summary (vendor/aosp/build/tasks/bacon.mk);
+    # this adds the status and the time of the whole build.
     local info=("Device=$(get_build_var TARGET_DEVICE)" "Time=$(_pe_duration $((SECONDS - start)))")
-    if [[ $ret -eq 0 && -f "$package" ]]; then
-        info+=("Package=$package"
-               "Size=$(du -h "$package" | cut -f1)"
-               "SHA-256=$(sha256sum "$package" | cut -d' ' -f1)")
-    fi
     PE_BANNER_STATUS=$ret _pe_banner "PixelExperience build finished" "${info[@]}"
     return $ret
 }

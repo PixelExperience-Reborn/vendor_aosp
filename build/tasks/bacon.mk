@@ -22,4 +22,12 @@ CUSTOM_TARGET_PACKAGE := $(PRODUCT_OUT)/$(CUSTOM_VERSION).zip
 bacon: otapackage
 	$(hide) python3 vendor/aosp/tools/a17_bacon_package.py \
 		--ota "$(INTERNAL_OTA_PACKAGE_TARGET)" \
-		--output "$(CUSTOM_TARGET_PACKAGE)"
+		--output "$(CUSTOM_TARGET_PACKAGE)" \
+		--info 'Version=$(CUSTOM_VERSION)' \
+		--info 'Device=$(TARGET_DEVICE)$(if $(PRODUCT_MODEL), ($(PRODUCT_MODEL)))' \
+		--info 'Build type=$(strip $(CUSTOM_BUILD_TYPE) $(TARGET_BUILD_VARIANT))' \
+		--info 'Android=$(PLATFORM_VERSION)$(if $(BUILD_ID), ($(BUILD_ID)))' \
+		--info 'Security patch=$(PLATFORM_SECURITY_PATCH)' \
+		--info 'Vendor security patch=$(VENDOR_SECURITY_PATCH)' \
+		--info 'Google apps=$(if $(CUSTOM_GAPPS),$(CUSTOM_GAPPS),none)' \
+		--info 'Maintainer=$(CUSTOM_MAINTAINER)'
