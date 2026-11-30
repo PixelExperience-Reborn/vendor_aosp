@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: PixelExperience-Reborn
+     SPDX-License-Identifier: Apache-2.0
+
+     Partner configuration the setup wizard reads by name: the Material You
+     (Monet) colors of the wallpaper in every setup screen, as on Pixel. -->
+<resources>
+    <bool name="dynamic_color_enabled">true</bool>
+    <bool name="full_dynamic_color_enabled">true</bool>
+    <bool name="extended_partner_config_enabled">true</bool>
+</resources>

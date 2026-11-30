@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: PixelExperience-Reborn
+     SPDX-License-Identifier: Apache-2.0 -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="org.pixelexperience.setupwizard">
+
+    <application
+        android:label="@string/pe_setup_app_name"
+        android:supportsRtl="true"
+        android:theme="@style/SudThemeGlifExpressive.DayNight">
+
+        <!-- Partner customization of the setup wizard: it looks for the system
+             package with this receiver and reads res/values/partner_config.xml. -->
+        <receiver
+            android:name=".PartnerReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="com.android.setupwizard.action.PARTNER_CUSTOMIZATION" />
+            </intent-filter>
+        </receiver>
+
+        <!-- The setup wizard starts the OEM pre-setup screen of a system app. -->
+        <activity
+            android:name=".WelcomeActivity"
+            android:excludeFromRecents="true"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="com.android.setupwizard.OEM_PRE_SETUP" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>

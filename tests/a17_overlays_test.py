@@ -22,7 +22,9 @@ ANDROID_NS = "{http://schemas.android.com/apk/res/android}"
 VERIFIED_A17 = {
     "android": {"config_enableMultiUserUI", "config_multiuserMaximumUsers",
                 "config_supportLongPressPowerWhenNonInteractive", "config_ntpServers",
-                "config_enableAutoPowerModes"},
+                "config_enableAutoPowerModes", "config_icon_mask", "config_headlineFontFamily",
+                "config_headlineFontFamilyMedium", "config_bodyFontFamily",
+                "config_bodyFontFamilyMedium", "config_clockFontFamily"},
     "com.android.providers.settings": {"def_immersive_mode_confirmations"},
 }
 # Legacy overlay/common names Android 17 does not define, or that belong to a
@@ -62,6 +64,17 @@ class Aosp17OverlaysTest(unittest.TestCase):
                         n = element.get("name")
                         self.assertIn(n, VERIFIED_A17[target], f"{f}: {n}")
                         self.assertNotIn(n, NOT_HERE)
+
+    def test_pixel_icon_shape_and_fonts(self):
+        """Circle icon mask and the Google Sans families, each one a named
+        family the product installs (fonts_customization.xml)."""
+        values = {e.get("name"): e.text for e in ET.parse(
+            OVERLAYS / "FrameworksResPixelExperience/res/values/config.xml").getroot()}
+        self.assertTrue(values["config_icon_mask"].startswith("M50 0C77.6 0 100 22.4"))
+        families = {e.get("name") for e in ET.parse(ROOT / "fonts/fonts_customization.xml").getroot()}
+        for key in ("config_headlineFontFamily", "config_headlineFontFamilyMedium",
+                    "config_bodyFontFamily", "config_bodyFontFamilyMedium", "config_clockFontFamily"):
+            self.assertIn(values[key], families, key)
 
     def test_default_wallpaper(self):
         """The PE default wallpaper (home and lock screen: Android 17 uses

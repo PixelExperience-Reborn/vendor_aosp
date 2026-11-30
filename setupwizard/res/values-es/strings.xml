@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: PixelExperience-Reborn
+     SPDX-License-Identifier: Apache-2.0 -->
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <string name="pe_setup_welcome_title">Te damos la bienvenida a PixelExperience</string>
+    <string name="pe_setup_welcome_version">Versión <xliff:g id="version">%1$s</xliff:g> · Android <xliff:g id="android">%2$s</xliff:g></string>
+    <string name="pe_setup_welcome_maintainer">Responsable: <xliff:g id="name">%1$s</xliff:g></string>
+    <string name="pe_setup_welcome_text">Android limpio con la experiencia Pixel. Vamos a configurar tu dispositivo.</string>
+    <string name="pe_setup_next">Siguiente</string>
+</resources>
