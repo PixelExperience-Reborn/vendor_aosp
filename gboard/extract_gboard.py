@@ -62,9 +62,7 @@ class ExtractError(RuntimeError):
 
 
 def _ssl_context() -> ssl.SSLContext:
-    for bundle in ("/root/.ccr/ca-bundle.crt", "/etc/ssl/certs/ca-certificates.crt"):
-        if Path(bundle).is_file():
-            return ssl.create_default_context(cafile=bundle)
+    """The system CA store; OpenSSL's SSL_CERT_FILE / SSL_CERT_DIR select another one."""
     return ssl.create_default_context()
 
 
