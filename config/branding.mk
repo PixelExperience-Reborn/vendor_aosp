@@ -32,7 +32,7 @@ PRODUCT_SYSTEM_PROPERTIES += \
 # maintainer or tester, shown in English; the card opens the link.
 PRODUCT_SYSTEM_PROPERTIES += \
     org.pixelexperience.team.0=LF5|founder|https://github.com/LF52406 \
-    org.pixelexperience.team.1=Naomi|developer|https://github.com/nanairo8890
+    org.pixelexperience.team.1=Nanairo|developer|https://github.com/nanairo8890
 
 # Maintainer of the device (its product makefile sets CUSTOM_MAINTAINER).
 ifneq ($(strip $(CUSTOM_MAINTAINER)),)
