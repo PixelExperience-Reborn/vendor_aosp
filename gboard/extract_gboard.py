@@ -47,6 +47,8 @@ android_app_import {{
     name: "{module}",
     apk: "{apk}",
     presigned: true,
+    // A presigned APK of targetSdkVersion >= 30 must be installed unmodified (signature v2).
+    preprocessed: true,
     product_specific: true,
     // Gboard replaces the AOSP keyboard, as on Pixel.
     overrides: ["LatinIME"],
