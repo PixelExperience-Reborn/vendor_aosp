@@ -167,8 +167,17 @@ PRODUCT_PACKAGES += \
 ifeq ($(WITH_GMS),true)
 # Gboard configuration
 PRODUCT_PRODUCT_PROPERTIES += \
-    ro.com.google.ime.theme_id=5 \
-    ro.com.google.ime.system_lm_dir=/product/usr/share/ime/google/d3_lms
+    ro.com.google.ime.theme_id=5
+
+# Gboard as the system keyboard, as on Pixel. Reproduced from the official
+# Pixel OTA pinned in vendor/aosp/gboard/gboard-source.json by
+# vendor/aosp/gboard/extract_gboard.py: the build script runs it before lunch
+# and stops when it fails. The module exists only once the APK is extracted;
+# it overrides the AOSP LatinIME. Gboard downloads its language models itself.
+ifneq ($(wildcard vendor/aosp/gboard/proprietary/LatinIMEGooglePrebuilt.apk),)
+PRODUCT_PACKAGES += \
+    LatinIMEGooglePrebuilt
+endif
 
 # SetupWizard configuration
 PRODUCT_PRODUCT_PROPERTIES += \
