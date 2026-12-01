@@ -58,6 +58,9 @@ class PeProductAssetIntegrity(unittest.TestCase):
             self.assertIn("vendor/aosp/config/" + filename, common)
         for config in (AUDIO_MK, BOOT_MK, FONTS_MK, COMMON_MK):
             for path in vendor_sources(config):
+                # Reproduced from the official Pixel OTA before lunch, not in git.
+                if path.startswith("gboard/proprietary/"):
+                    continue
                 full = ROOT / path
                 self.assertTrue(full.exists(), f"{config.name}: missing {path}")
         # The original PE-specific fonts are local modules. All other fonts

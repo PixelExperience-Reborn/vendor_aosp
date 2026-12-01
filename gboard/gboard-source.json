@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "description": "Gboard of an official Pixel full OTA (Pixel 11, cubs). Nothing here is redistributed: extract_gboard.py reads the APK out of the product partition and downloads only its blocks.",
+  "module": "LatinIMEGooglePrebuilt",
+  "ota": {
+    "file": "cubs-ota-cd1a.260618.001.a7-7f02515d.zip",
+    "url": "https://dl.google.com/dl/android/aosp/cubs-ota-cd1a.260618.001.a7-7f02515d.zip",
+    "size": 3755454832,
+    "sha256": "7f02515d03c4a89b669c8ba537bf307ac080500f8783341a06edc4a1d1a402eb",
+    "post_build": "google/cubs/cubs:17/CD1A.260618.001.A7/15768489:user/release-keys",
+    "post_security_patch_level": "2026-06-05",
+    "payload_metadata": {
+      "offset": 4437,
+      "size": 235947,
+      "sha256": "2fc2c2f939b851e8b3e800f50ac7e53a8e1f4901a7acdd750f6a045caf210351"
+    }
+  },
+  "file": {
+    "partition": "product",
+    "path": "app/LatinIMEGooglePrebuilt/LatinIMEGooglePrebuilt.apk",
+    "package": "com.google.android.inputmethod.latin",
+    "version": "17.2.3.895242737-preload-arm64-v8a",
+    "size": 88635988,
+    "sha256": "48b260831f85024a2b8c90284e6552e479f9a0d962e6c3683ca11dfaf04f8460"
+  }
+}
