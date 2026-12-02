@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<resources>
+    <!-- Home activity meta-data that names the launcher provider of themed icons.
+         ThemePicker looks for com.android.launcher3.themedicon.option, which only
+         Pixel Launcher declares, so the themed (Monet) icon style was never offered.
+         Launcher3 serves themed icons (/icon_themed) from the provider it declares
+         as com.android.launcher3.grid.control, the one ThemePicker already uses for
+         the app grid and the icon shapes. -->
+    <string name="themed_icon_metadata_key" translatable="false">com.android.launcher3.grid.control</string>
+</resources>
