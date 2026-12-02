@@ -25,7 +25,8 @@ VERIFIED_A17 = {
                 "config_supportLongPressPowerWhenNonInteractive", "config_ntpServers",
                 "config_enableAutoPowerModes", "config_icon_mask", "config_headlineFontFamily",
                 "config_headlineFontFamilyMedium", "config_bodyFontFamily",
-                "config_bodyFontFamilyMedium", "config_clockFontFamily"},
+                "config_bodyFontFamilyMedium", "config_clockFontFamily",
+                "config_defaultAutofillService", "config_defaultCredentialManagerHybridService"},
     "com.android.providers.settings": {"def_immersive_mode_confirmations"},
     "com.android.launcher3": {"fallback_search_package_name"},
 }
