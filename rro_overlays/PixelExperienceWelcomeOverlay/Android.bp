@@ -1,0 +1,11 @@
+// SPDX-FileCopyrightText: PixelExperience-Reborn
+// SPDX-License-Identifier: Apache-2.0
+//
+// The greeting of the Google setup wizard (MindTheGapps) says the name of the
+// ROM instead of "Hi there".
+runtime_resource_overlay {
+    name: "PixelExperienceWelcomeOverlay",
+    certificate: "platform",
+    sdk_version: "current",
+    product_specific: true,
+}
