@@ -50,7 +50,8 @@ class SourceTest(unittest.TestCase):
 
     def test_gms_product_installs_gboard(self):
         common = (ROOT / "config/common.mk").read_text()
-        gms = common[common.index("ifeq ($(WITH_GMS),true)\n# Gboard"):]
+        gms = common[common.index("# Google keyboard and SetupWizard settings only when GMS is "
+                                  "enabled.\nifeq ($(WITH_GMS),true)\n"):]
         self.assertIn("vendor/aosp/gboard/extract_gboard.py", common)
         self.assertRegex(gms, r"ifneq \(\$\(wildcard vendor/aosp/gboard/proprietary/"
                               r"LatinIMEGooglePrebuilt\.apk\),\)\nPRODUCT_PACKAGES \+= \\\n"
