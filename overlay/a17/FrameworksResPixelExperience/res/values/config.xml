@@ -10,11 +10,14 @@
          Settings, share sheet); Android 17 itself uses a rounded square. The
          launcher follows this mask unless a shape is picked in Wallpaper & style. -->
     <string name="config_icon_mask" translatable="false">M50 0C77.6 0 100 22.4 100 50C100 77.6 77.6 100 50 100C22.4 100 0 77.6 0 50C0 22.4 22.4 0 50 0Z</string>
-    <!-- Pixel look: Google Sans for headlines, text and the clock. The families
-         are the named families of vendor/aosp/fonts/fonts_customization.xml. -->
-    <string name="config_headlineFontFamily" translatable="false">google-sans</string>
-    <string name="config_headlineFontFamilyMedium" translatable="false">google-sans-medium</string>
-    <string name="config_bodyFontFamily" translatable="false">google-sans-text</string>
-    <string name="config_bodyFontFamilyMedium" translatable="false">google-sans-text-medium</string>
+    <!-- Google Sans Flex for headlines and text (test build; PixelOS and the Pixel use
+         Google Sans Text and Google Sans, and Flex only in the setup wizard): the variable
+         font of fonts_customization.xml, with its Medium weight as its own family because the
+         framework asks for it by name. The clock keeps Google Sans Clock. To go back to Google
+         Sans: google-sans, google-sans-medium, google-sans-text, google-sans-text-medium. -->
+    <string name="config_headlineFontFamily" translatable="false">google-sans-flex</string>
+    <string name="config_headlineFontFamilyMedium" translatable="false">google-sans-flex-medium</string>
+    <string name="config_bodyFontFamily" translatable="false">google-sans-flex</string>
+    <string name="config_bodyFontFamilyMedium" translatable="false">google-sans-flex-medium</string>
     <string name="config_clockFontFamily" translatable="false">google-sans-clock</string>
 </resources>
