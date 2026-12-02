@@ -122,6 +122,13 @@ PRODUCT_PACKAGES += \
     TouchGestures
 endif
 
+# Voice recorder of LineageOS (packages/apps/Recorder, pinned in the build manifest):
+# a normal product app with plain AOSP APIs. Installed when the project is in the tree.
+ifneq ($(wildcard packages/apps/Recorder/app/Android.bp),)
+PRODUCT_PACKAGES += \
+    Recorder
+endif
+
 # One Handed mode
 PRODUCT_PRODUCT_PROPERTIES += \
     ro.support_one_handed_mode?=true \
