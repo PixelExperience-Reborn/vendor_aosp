@@ -1,0 +1,12 @@
+// SPDX-FileCopyrightText: PixelExperience-Reborn
+// SPDX-License-Identifier: Apache-2.0
+//
+// Google Sans Flex as the font of the system (body text and headlines), for a test
+// build: it replaces the Google Sans families that PixelConfigOverlayCommon sets, and
+// removing this package gives them back. The clock keeps google-sans-clock.
+runtime_resource_overlay {
+    name: "PixelExperienceFlexFontOverlay",
+    certificate: "platform",
+    sdk_version: "current",
+    product_specific: true,
+}

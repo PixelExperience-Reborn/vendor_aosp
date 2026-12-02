@@ -72,6 +72,11 @@
     </font>
   </family>
 
+  <family customizationType="new-named-family" name="google-sans-flex-medium">
+    <font weight="500" style="normal">GoogleSansFlex-Regular.ttf
+      <axis tag="wght" stylevalue="500"/>
+    </font>
+  </family>
   <family customizationType="new-named-family" name="google-sans-medium">
     <font weight="500" style="normal">GoogleSans-Regular.ttf
       <axis tag="GRAD" stylevalue="0"/>
