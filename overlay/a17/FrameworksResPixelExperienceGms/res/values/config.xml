@@ -5,4 +5,10 @@
          cloud-to-device messaging service to be reached; the GApps edition has
          it (Firebase Cloud Messaging of Google Play services). -->
     <bool name="config_enableAutoPowerModes">true</bool>
+    <!-- Autofill with Google (passwords, addresses, cards and the verification codes the apps
+         ask for) as the autofill service, and Google Password Manager as the credential
+         provider, as on Pixel. The setting is read when a user is created, so a phone that
+         already has data keeps its own (Settings > Passwords, passkeys & accounts). -->
+    <string name="config_defaultAutofillService" translatable="false">com.google.android.gms/.autofill.service.AutofillService</string>
+    <string name="config_defaultCredentialManagerHybridService" translatable="false">com.google.android.gms/.auth.api.credentials.credman.service.RemoteService</string>
 </resources>
