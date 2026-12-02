@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "description": "Google Carrier Services, the APK that Google Play delivers (com.google.android.ims). It is not in the Pixel OTA, so it is kept here; replace it with a newer one from Google Play and update this file with it.",
+  "module": "GoogleCarrierServices",
+  "apk": {
+    "file": "CarrierServices.apk",
+    "package": "com.google.android.ims",
+    "version_code": 31156963,
+    "version_name": "carrierservices.android_20261026_00_RC00.phone",
+    "target_sdk": 37,
+    "size": 10116483,
+    "sha256": "59dc477577444ed153c9f89e8299f99921f5d4d517f3aedd3cee3fcc65a79e14",
+    "signer": "CN=rcsstack, OU=Android, O=Google Inc., L=Mountain View, ST=California, C=US",
+    "signer_sha256": "c25d5afacb6783109d6136d79353fad4f6541c3545d25228a18703d043ca783f",
+    "signature_schemes": ["v2", "v3"]
+  },
+  "obtained": "installed from Google Play on a mondrian (POCO F5 Pro) and pulled with adb"
+}
