@@ -165,6 +165,10 @@ PRODUCT_PACKAGES += \
 
 # Google keyboard and SetupWizard settings only when GMS is enabled.
 ifeq ($(WITH_GMS),true)
+# The greeting of the Google setup wizard says PixelExperience.
+PRODUCT_PACKAGES += \
+    PixelExperienceWelcomeOverlay
+
 # Contacts permissions of Google Play services and the contacts sync adapter;
 # without them the Google contacts sync fails and Contacts stays empty.
 PRODUCT_COPY_FILES += \
