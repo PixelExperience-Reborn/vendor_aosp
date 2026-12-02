@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  SPDX-FileCopyrightText: PixelExperience-Reborn
+  SPDX-License-Identifier: Apache-2.0
+
+  Runtime permissions granted by default to the Google apps that sync the
+  contacts. MindTheGapps does not grant them, so Google Play services could
+  not read or write the contacts provider: every sync of com.android.contacts
+  ended with "internal-error" and Contacts was empty with the account signed
+  in (the calendar syncs, its adapter has its own grants). Granting READ_CONTACTS,
+  WRITE_CONTACTS and GET_ACCOUNTS by hand made the syncs succeed and the
+  contacts appear.
+-->
+<exceptions>
+    <exception package="com.google.android.gms">
+        <permission name="android.permission.READ_CONTACTS" fixed="false" />
+        <permission name="android.permission.WRITE_CONTACTS" fixed="false" />
+        <permission name="android.permission.GET_ACCOUNTS" fixed="false" />
+    </exception>
+    <exception package="com.google.android.syncadapters.contacts">
+        <permission name="android.permission.READ_CONTACTS" fixed="false" />
+        <permission name="android.permission.WRITE_CONTACTS" fixed="false" />
+        <permission name="android.permission.GET_ACCOUNTS" fixed="false" />
+    </exception>
+</exceptions>
