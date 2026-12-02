@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<resources>
+    <!-- Search engine of the hotseat search bar (OSEManager) when no system app
+         handles global search: the Google app. If it is installed later from
+         Play, Launcher3 listens for the package and binds its search widget. -->
+    <string name="fallback_search_package_name" translatable="false">com.google.android.googlequicksearchbox</string>
+</resources>

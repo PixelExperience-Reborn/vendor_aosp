@@ -27,6 +27,7 @@ VERIFIED_A17 = {
                 "config_headlineFontFamilyMedium", "config_bodyFontFamily",
                 "config_bodyFontFamilyMedium", "config_clockFontFamily"},
     "com.android.providers.settings": {"def_immersive_mode_confirmations"},
+    "com.android.launcher3": {"fallback_search_package_name"},
 }
 # Legacy overlay/common names Android 17 does not define, or that belong to a
 # device tree, or to MindTheGapps' own overlays (config_persistentDataPackageName).
@@ -35,7 +36,10 @@ NOT_HERE = {"global_device_configs_override", "config_globallyDisabledComponents
             "status_bar_height_default", "status_bar_height_portrait", "config_setColorTransformAccelerated",
             "config_persistentDataPackageName"}
 EXPECTED = {"FrameworksResPixelExperience", "FrameworksResPixelExperienceGms",
-            "SettingsProviderResPixelExperience", "ThemePickerResPixelExperience"}
+            "SettingsProviderResPixelExperience", "ThemePickerResPixelExperience",
+            "Launcher3ResPixelExperienceGms"}
+# Modules an overlay keeps out of the product (Android.bp overrides).
+OVERRIDES = {"Launcher3ResPixelExperienceGms": '"QuickSearchBox"'}
 
 _spec = importlib.util.spec_from_file_location("a17_common_port_test", Path(__file__).with_name(
     "a17_common_port_test.py"))
@@ -51,8 +55,10 @@ class Aosp17OverlaysTest(unittest.TestCase):
         for name in sorted(found):
             with self.subTest(overlay=name):
                 d = OVERLAYS / name
+                overrides = rf'\s+overrides: \[{OVERRIDES[name]}\],' if name in OVERRIDES else ""
                 self.assertRegex((d / "Android.bp").read_text(),
-                                 rf'runtime_resource_overlay \{{\s+name: "{name}",\s+product_specific: true,\s+\}}')
+                                 rf'runtime_resource_overlay \{{\s+name: "{name}",\s+product_specific: true,'
+                                 rf'{overrides}\s+\}}')
                 manifest = ET.parse(d / "AndroidManifest.xml").getroot()
                 overlay = manifest.find("overlay")
                 attrs = {k.replace(ANDROID_NS, ""): v for k, v in overlay.attrib.items()}
@@ -105,6 +111,16 @@ class Aosp17OverlaysTest(unittest.TestCase):
             OVERLAYS / "ThemePickerResPixelExperience/res/values/config.xml").getroot()}
         self.assertEqual(values, {"themed_icon_metadata_key": "com.android.launcher3.grid.control"})
 
+    def test_google_search_bar(self):
+        """GApps edition: the hotseat search bar of Launcher3 (OSEManager) uses
+        the Google app. Its default engine is the system app that handles
+        global search, and only without one fallback_search_package_name, so
+        the overlay also keeps AOSP QuickSearchBox out of the product."""
+        d = OVERLAYS / "Launcher3ResPixelExperienceGms"
+        values = {e.get("name"): e.text for e in ET.parse(d / "res/values/config.xml").getroot()}
+        self.assertEqual(values, {"fallback_search_package_name": "com.google.android.googlequicksearchbox"})
+        self.assertIn('overrides: ["QuickSearchBox"],', (d / "Android.bp").read_text())
+
     def test_ntp_servers_of_china_keep_a_fallback(self):
         root = ET.parse(OVERLAYS / "FrameworksResPixelExperience/res/values-mcc460/config.xml").getroot()
         servers = [i.text for i in root.find("string-array[@name='config_ntpServers']")]
@@ -128,6 +144,7 @@ class Aosp17OverlaysInProduct(unittest.TestCase):
         self.assertLessEqual({"FrameworksResPixelExperience", "SettingsProviderResPixelExperience",
                               "ThemePickerResPixelExperience"}, packages)
         self.assertNotIn("FrameworksResPixelExperienceGms", packages)
+        self.assertNotIn("Launcher3ResPixelExperienceGms", packages)
 
     def test_gapps_edition(self):
         gapps = self.root / "vendor/gapps/arm64"
@@ -136,6 +153,7 @@ class Aosp17OverlaysInProduct(unittest.TestCase):
         packages = self.packages(WITH_GMS="true")
         self.assertLessEqual({"FrameworksResPixelExperience", "SettingsProviderResPixelExperience",
                               "FrameworksResPixelExperienceGms", "ThemePickerResPixelExperience",
+                              "Launcher3ResPixelExperienceGms",
                               "Phonesky"}, packages)
 
 
