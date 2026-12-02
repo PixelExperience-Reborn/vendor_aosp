@@ -20,6 +20,7 @@ OVERLAYS = ROOT / "overlay/a17"
 ANDROID_NS = "{http://schemas.android.com/apk/res/android}"
 
 VERIFIED_A17 = {
+    "com.android.wallpaper": {"themed_icon_metadata_key"},
     "android": {"config_enableMultiUserUI", "config_multiuserMaximumUsers",
                 "config_supportLongPressPowerWhenNonInteractive", "config_ntpServers",
                 "config_enableAutoPowerModes", "config_icon_mask", "config_headlineFontFamily",
@@ -34,7 +35,7 @@ NOT_HERE = {"global_device_configs_override", "config_globallyDisabledComponents
             "status_bar_height_default", "status_bar_height_portrait", "config_setColorTransformAccelerated",
             "config_persistentDataPackageName"}
 EXPECTED = {"FrameworksResPixelExperience", "FrameworksResPixelExperienceGms",
-            "SettingsProviderResPixelExperience"}
+            "SettingsProviderResPixelExperience", "ThemePickerResPixelExperience"}
 
 _spec = importlib.util.spec_from_file_location("a17_common_port_test", Path(__file__).with_name(
     "a17_common_port_test.py"))
@@ -95,6 +96,15 @@ class Aosp17OverlaysTest(unittest.TestCase):
         self.assertGreaterEqual(width, 1080)
         self.assertAlmostEqual(width / height, 9 / 20, delta=0.01)
 
+    def test_themed_icons(self):
+        """Wallpaper & style offers the themed (Monet) icon style only when the
+        home activity names the launcher provider under themed_icon_metadata_key.
+        AOSP Launcher3 serves themed icons from the provider it names under
+        com.android.launcher3.grid.control, the key of the app grid."""
+        values = {e.get("name"): e.text for e in ET.parse(
+            OVERLAYS / "ThemePickerResPixelExperience/res/values/config.xml").getroot()}
+        self.assertEqual(values, {"themed_icon_metadata_key": "com.android.launcher3.grid.control"})
+
     def test_ntp_servers_of_china_keep_a_fallback(self):
         root = ET.parse(OVERLAYS / "FrameworksResPixelExperience/res/values-mcc460/config.xml").getroot()
         servers = [i.text for i in root.find("string-array[@name='config_ntpServers']")]
@@ -115,7 +125,8 @@ class Aosp17OverlaysInProduct(unittest.TestCase):
 
     def test_vanilla_edition(self):
         packages = self.packages(WITH_GMS="false")
-        self.assertLessEqual({"FrameworksResPixelExperience", "SettingsProviderResPixelExperience"}, packages)
+        self.assertLessEqual({"FrameworksResPixelExperience", "SettingsProviderResPixelExperience",
+                              "ThemePickerResPixelExperience"}, packages)
         self.assertNotIn("FrameworksResPixelExperienceGms", packages)
 
     def test_gapps_edition(self):
@@ -124,7 +135,8 @@ class Aosp17OverlaysInProduct(unittest.TestCase):
         (gapps / "arm64-vendor.mk").write_text("PRODUCT_PACKAGES += Phonesky\n")
         packages = self.packages(WITH_GMS="true")
         self.assertLessEqual({"FrameworksResPixelExperience", "SettingsProviderResPixelExperience",
-                              "FrameworksResPixelExperienceGms", "Phonesky"}, packages)
+                              "FrameworksResPixelExperienceGms", "ThemePickerResPixelExperience",
+                              "Phonesky"}, packages)
 
 
 if __name__ == "__main__":

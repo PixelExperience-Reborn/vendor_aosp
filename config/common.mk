@@ -141,8 +141,11 @@ PRODUCT_PACKAGES += \
 # Monet color choices, themed icons, icon shape, app grid and dark theme. It
 # is a system_ext privileged app; its privileged permissions are listed in
 # privapp-permissions-com.android.wallpaper.xml (enforced privapp allowlist).
+# ThemePickerResPixelExperience (overlay/a17) lets it find the themed icons of
+# the AOSP launcher, which only Pixel Launcher declared the way it looks for.
 PRODUCT_PACKAGES += \
-    ThemePicker
+    ThemePicker \
+    ThemePickerResPixelExperience
 PRODUCT_COPY_FILES += \
     vendor/aosp/config/permissions/privapp-permissions-com.android.wallpaper.xml:$(TARGET_COPY_OUT_SYSTEM_EXT)/etc/permissions/privapp-permissions-com.android.wallpaper.xml
 

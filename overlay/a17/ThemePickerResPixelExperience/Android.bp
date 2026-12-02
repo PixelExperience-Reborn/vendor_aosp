@@ -1,0 +1,7 @@
+// SPDX-License-Identifier: Apache-2.0
+// Wallpaper & style (ThemePicker): themed icons with the AOSP launcher.
+
+runtime_resource_overlay {
+    name: "ThemePickerResPixelExperience",
+    product_specific: true,
+}
