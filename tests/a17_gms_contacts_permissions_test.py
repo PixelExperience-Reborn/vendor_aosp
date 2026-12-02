@@ -7,16 +7,20 @@ ROOT = Path(__file__).resolve().parents[1]
 XML = ROOT / "config/default-permissions/default-permissions-pe-gms.xml"
 WANTED = {"android.permission.READ_CONTACTS", "android.permission.WRITE_CONTACTS",
           "android.permission.GET_ACCOUNTS"}
+# Google Play services also reads the SIM and the SMS (sign-in with the SIM, SMS Retriever).
+PHONE_AND_SMS = {"android.permission.READ_PHONE_STATE", "android.permission.READ_PHONE_NUMBERS",
+                 "android.permission.READ_SMS", "android.permission.RECEIVE_SMS",
+                 "android.permission.SEND_SMS"}
 
 
 class GmsContactsPermissionsTest(unittest.TestCase):
-    def test_both_packages_get_the_three_permissions(self):
+    def test_the_packages_get_their_permissions(self):
         packages = {e.get("package"): {p.get("name") for p in e.findall("permission")}
                     for e in ET.parse(XML).getroot().findall("exception")}
         self.assertEqual(sorted(packages), ["com.google.android.gms",
                                             "com.google.android.syncadapters.contacts"])
-        for permissions in packages.values():
-            self.assertEqual(permissions, WANTED)
+        self.assertEqual(packages["com.google.android.gms"], WANTED | PHONE_AND_SMS)
+        self.assertEqual(packages["com.google.android.syncadapters.contacts"], WANTED)
 
     def test_installed_to_product_only_with_gms(self):
         text = (ROOT / "config/common.mk").read_text()

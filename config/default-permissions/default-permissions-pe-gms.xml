@@ -10,12 +10,26 @@
   in (the calendar syncs, its adapter has its own grants). Granting READ_CONTACTS,
   WRITE_CONTACTS and GET_ACCOUNTS by hand made the syncs succeed and the
   contacts appear.
+
+  The same goes for the phone and the SMS permissions of Google Play services:
+  without them the sign-in did not recognise the SIM and the apps that ask for the
+  code of a message did not get it.
 -->
 <exceptions>
     <exception package="com.google.android.gms">
         <permission name="android.permission.READ_CONTACTS" fixed="false" />
         <permission name="android.permission.WRITE_CONTACTS" fixed="false" />
         <permission name="android.permission.GET_ACCOUNTS" fixed="false" />
+        <!-- The SIM: the number and the state of the phone, for the sign-in with the
+             SIM and the phone number hint of the apps. -->
+        <permission name="android.permission.READ_PHONE_STATE" fixed="false" />
+        <permission name="android.permission.READ_PHONE_NUMBERS" fixed="false" />
+        <!-- The SMS: the SMS Retriever and the SMS User Consent of the apps fill the
+             verification code of a message; Google Play services reads the message
+             and hands the code over. Google Messages is the default SMS app. -->
+        <permission name="android.permission.READ_SMS" fixed="false" />
+        <permission name="android.permission.RECEIVE_SMS" fixed="false" />
+        <permission name="android.permission.SEND_SMS" fixed="false" />
     </exception>
     <exception package="com.google.android.syncadapters.contacts">
         <permission name="android.permission.READ_CONTACTS" fixed="false" />
