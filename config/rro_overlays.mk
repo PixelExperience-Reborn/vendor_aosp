@@ -6,7 +6,6 @@ PRODUCT_PACKAGES += \
     BuiltInPrintServiceOverlay \
     GooglePermissionControllerOverlay \
     PixelConfigOverlayCommon \
-    PixelExperienceFlexFontOverlay \
     TeleServiceOverlay \
     CaptivePortalLoginOverlay \
     GoogleWebViewOverlay \
