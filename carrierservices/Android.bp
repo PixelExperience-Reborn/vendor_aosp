@@ -1,0 +1,20 @@
+// SPDX-FileCopyrightText: PixelExperience-Reborn
+// SPDX-License-Identifier: Apache-2.0
+//
+// Google Carrier Services (com.google.android.ims): the RCS and carrier services
+// that Google Messages and the sign-in with the phone number use. Pixels get it
+// from Google Play, it is not in their OTA, and MindTheGapps does not ship it.
+// The presigned APK is the one Google Play delivers (carrierservices-source.json).
+// Installed as a normal product app, as Google Play installs it; Google Play
+// keeps updating it.
+android_app_import {
+    name: "GoogleCarrierServices",
+    apk: "CarrierServices.apk",
+    presigned: true,
+    // A presigned APK of targetSdkVersion >= 30 must be installed unmodified (signature v2).
+    preprocessed: true,
+    product_specific: true,
+    dex_preopt: {
+        enabled: false,
+    },
+}

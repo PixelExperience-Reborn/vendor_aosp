@@ -198,6 +198,12 @@ ifeq ($(WITH_GMS),true)
 PRODUCT_PACKAGES += \
     PixelExperienceWelcomeOverlay
 
+# Google Carrier Services (carrierservices/): RCS and the carrier services of Google
+# Messages and of the sign-in with the phone number. Not in the Pixel OTA, so the
+# APK that Google Play delivers is kept in carrierservices/.
+PRODUCT_PACKAGES += \
+    GoogleCarrierServices
+
 # Contacts permissions of Google Play services and the contacts sync adapter;
 # without them the Google contacts sync fails and Contacts stays empty.
 PRODUCT_COPY_FILES += \
