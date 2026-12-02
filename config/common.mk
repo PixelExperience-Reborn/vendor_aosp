@@ -115,6 +115,23 @@ PRODUCT_PACKAGES += \
     Launcher3ResPixelExperienceGms
 endif
 
+# Gesture navigation by default, as on Pixel (the setup wizard used to end with
+# three buttons). The default mode is config_navBarInteractionMode, 0 in
+# framework-res, but each mode overlay also sets the navigation bar height, the
+# gesture area and the booleans of its mode, so the base value is left alone:
+# the gestural overlay is enabled by default instead, with the OverlayConfig of
+# /product. It stays mutable, so Settings can still switch to the other modes
+# (tests/a17_navigation_mode_test.py). The default is applied on a factory reset,
+# not on an update of a device that is already set up. OverlayConfig throws at
+# boot when the overlay it names is not in /product/overlay, so the overlays are
+# requested here, next to the file; the three buttons overlay keeps that mode
+# available.
+PRODUCT_PACKAGES += \
+    NavigationBarModeGesturalOverlay \
+    NavigationBarMode3ButtonOverlay
+PRODUCT_COPY_FILES += \
+    vendor/aosp/config/overlay-config/config.xml:$(TARGET_COPY_OUT_PRODUCT)/overlay/config/config.xml
+
 # Legacy TouchGestures requires a reviewed Android17 framework/service port.
 # Retain the historical package selection only as an explicit port candidate.
 ifeq ($(PE_A17_PORT_TOUCH_GESTURES),true)
