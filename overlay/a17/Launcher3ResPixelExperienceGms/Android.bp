@@ -1,0 +1,10 @@
+// SPDX-License-Identifier: Apache-2.0
+// Hotseat search bar of the GApps edition (WITH_GMS := true): the Google app.
+// AOSP QuickSearchBox is left out, since a system app that handles global
+// search would always be chosen before the Google app installed from Play.
+
+runtime_resource_overlay {
+    name: "Launcher3ResPixelExperienceGms",
+    product_specific: true,
+    overrides: ["QuickSearchBox"],
+}

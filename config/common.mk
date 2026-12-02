@@ -104,13 +104,15 @@ endif
 # The reviewed Android 17 successors of overlay/common (overlay/a17): runtime
 # resource overlays with only the resources Android 17 still defines
 # (tests/a17_overlays_test.py). Doze and app standby need a cloud messaging
-# service, so they are on in the GApps edition only.
+# service, so they are on in the GApps edition only, like the Google app in the
+# hotseat search bar of Launcher3 (it overrides AOSP QuickSearchBox).
 PRODUCT_PACKAGES += \
     FrameworksResPixelExperience \
     SettingsProviderResPixelExperience
 ifeq ($(WITH_GMS),true)
 PRODUCT_PACKAGES += \
-    FrameworksResPixelExperienceGms
+    FrameworksResPixelExperienceGms \
+    Launcher3ResPixelExperienceGms
 endif
 
 # Legacy TouchGestures requires a reviewed Android17 framework/service port.
