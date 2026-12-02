@@ -19,7 +19,7 @@ class WelcomeOverlayTest(unittest.TestCase):
         self.assertGreaterEqual(len(files), 81)  # default + the 80 languages of the wizard
         for f in files:
             strings = {s.get("name"): s.text for s in ET.parse(f).getroot().findall("string")}
-            self.assertEqual(strings, {"welcome_message": "PixelExperience"}, f)
+            self.assertEqual(strings, {"welcome_message": r"Pixel\nExperience"}, f)
 
     def test_installed_only_with_gms(self):
         text = (ROOT / "config/common.mk").read_text()

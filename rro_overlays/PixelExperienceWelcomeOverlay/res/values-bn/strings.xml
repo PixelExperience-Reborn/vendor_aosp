@@ -2,6 +2,8 @@
 <!-- SPDX-FileCopyrightText: PixelExperience-Reborn
      SPDX-License-Identifier: Apache-2.0 -->
 <resources>
-    <!-- The name of the ROM is not translated. -->
-    <string name="welcome_message">PixelExperience</string>
+    <!-- The name of the ROM is not translated. Two lines, because the header text of the
+         welcome screen is large and a single word of 15 letters did not fit: it was cut
+         as "PixelExperien-" and "ce". -->
+    <string name="welcome_message">Pixel\nExperience</string>
 </resources>
