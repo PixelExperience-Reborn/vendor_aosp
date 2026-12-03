@@ -1,0 +1,7 @@
+# SPDX-License-Identifier: Apache-2.0
+#
+# Gesture navigation by default, as on Pixel. The script only acts on a device that has
+# not finished the setup wizard (a new install or a factory reset), so the choice of a
+# configured device is never changed (config/init/pe_navigation_mode.sh)
+on property:sys.boot_completed=1
+    exec_background - root root -- /system/bin/sh /system_ext/bin/pe_navigation_mode.sh
