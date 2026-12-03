@@ -170,9 +170,14 @@ PRODUCT_PACKAGES += \
 # privapp-permissions-com.android.wallpaper.xml (enforced privapp allowlist).
 # ThemePickerResPixelExperience (overlay/a17) lets it find the themed icons of
 # the AOSP launcher, which only Pixel Launcher declared the way it looks for.
+# ThemesStub (packages/apps/ThemePicker/themes, com.android.customization.themes)
+# holds the preset colors of the "Other colors" tab: Monochromatic (black and
+# white) and seven Rainbow colors. ThemePicker reads them from that package
+# only (ColorProvider); without it the tab stays empty.
 PRODUCT_PACKAGES += \
     ThemePicker \
-    ThemePickerResPixelExperience
+    ThemePickerResPixelExperience \
+    ThemesStub
 PRODUCT_COPY_FILES += \
     vendor/aosp/config/permissions/privapp-permissions-com.android.wallpaper.xml:$(TARGET_COPY_OUT_SYSTEM_EXT)/etc/permissions/privapp-permissions-com.android.wallpaper.xml
 

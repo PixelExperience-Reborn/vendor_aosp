@@ -143,7 +143,7 @@ class Aosp17OverlaysInProduct(unittest.TestCase):
     def test_vanilla_edition(self):
         packages = self.packages(WITH_GMS="false")
         self.assertLessEqual({"FrameworksResPixelExperience", "SettingsProviderResPixelExperience",
-                              "ThemePickerResPixelExperience"}, packages)
+                              "ThemePickerResPixelExperience", "ThemePicker", "ThemesStub"}, packages)
         self.assertNotIn("FrameworksResPixelExperienceGms", packages)
         self.assertNotIn("Launcher3ResPixelExperienceGms", packages)
 
@@ -154,7 +154,7 @@ class Aosp17OverlaysInProduct(unittest.TestCase):
         packages = self.packages(WITH_GMS="true")
         self.assertLessEqual({"FrameworksResPixelExperience", "SettingsProviderResPixelExperience",
                               "FrameworksResPixelExperienceGms", "ThemePickerResPixelExperience",
-                              "Launcher3ResPixelExperienceGms",
+                              "ThemePicker", "ThemesStub", "Launcher3ResPixelExperienceGms",
                               "Phonesky"}, packages)
 
 
