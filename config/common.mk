@@ -119,18 +119,19 @@ endif
 # three buttons). The default mode is config_navBarInteractionMode, 0 in
 # framework-res, but each mode overlay also sets the navigation bar height, the
 # gesture area and the booleans of its mode, so the base value is left alone:
-# the gestural overlay is enabled by default instead, with the OverlayConfig of
-# /product. It stays mutable, so Settings can still switch to the other modes
-# (tests/a17_navigation_mode_test.py). The default is applied on a factory reset,
-# not on an update of a device that is already set up. OverlayConfig throws at
-# boot when the overlay it names is not in /product/overlay, so the overlays are
-# requested here, next to the file; the three buttons overlay keeps that mode
-# available.
+# config/init/pe_navigation_mode.sh enables the gestural overlay while the setup
+# wizard has not finished. It stays mutable, so Settings can still switch to the other
+# modes (tests/a17_navigation_mode_test.py), and a device that is already set up keeps
+# its mode. Do not use an OverlayConfig of /product for this: with a config.xml in
+# the partition OverlayConfig ignores android:isStatic, so every static overlay of
+# /product (PixelExperience, MindTheGapps) would stay disabled, and a configured
+# overlay that is missing in an edition stops zygote at boot.
 PRODUCT_PACKAGES += \
     NavigationBarModeGesturalOverlay \
     NavigationBarMode3ButtonOverlay
 PRODUCT_COPY_FILES += \
-    vendor/aosp/config/overlay-config/config.xml:$(TARGET_COPY_OUT_PRODUCT)/overlay/config/config.xml
+    vendor/aosp/config/init/pe_navigation_mode.rc:$(TARGET_COPY_OUT_SYSTEM_EXT)/etc/init/pe_navigation_mode.rc \
+    vendor/aosp/config/init/pe_navigation_mode.sh:$(TARGET_COPY_OUT_SYSTEM_EXT)/bin/pe_navigation_mode.sh
 
 # Legacy TouchGestures requires a reviewed Android17 framework/service port.
 # Retain the historical package selection only as an explicit port candidate.
