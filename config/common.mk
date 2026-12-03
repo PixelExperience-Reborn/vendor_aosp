@@ -116,22 +116,27 @@ PRODUCT_PACKAGES += \
 endif
 
 # Gesture navigation by default, as on Pixel (the setup wizard used to end with
-# three buttons). The default mode is config_navBarInteractionMode, 0 in
-# framework-res, but each mode overlay also sets the navigation bar height, the
-# gesture area and the booleans of its mode, so the base value is left alone:
-# config/init/pe_navigation_mode.sh enables the gestural overlay while the setup
-# wizard has not finished. It stays mutable, so Settings can still switch to the other
-# modes (tests/a17_navigation_mode_test.py), and a device that is already set up keeps
-# its mode. Do not use an OverlayConfig of /product for this: with a config.xml in
-# the partition OverlayConfig ignores android:isStatic, so every static overlay of
-# /product (PixelExperience, MindTheGapps) would stay disabled, and a configured
-# overlay that is missing in an edition stops zygote at boot.
+# three buttons)
+# The default mode is config_navBarInteractionMode, 0 in framework-res, but each mode
+# overlay also sets the navigation bar height, the gesture area and the booleans of its
+# mode, so the base value is left alone: OverlayManagerService enables the overlay named
+# in ro.boot.vendor.overlay.theme for a user only while its category
+# (com.android.internal.navigation_bar_mode) has no enabled overlay, so a new install or
+# a factory reset starts with gestures and a mode chosen in Settings is kept
+# (tests/a17_navigation_mode_test.py)
+# Checked on mondrian with the 20261203 build: OverlayManager logged "Enabling default
+# overlay" for the gestural one at boot and navigation_mode became 2
+# Not an init script: init refuses exec_background of /system/bin/sh without a domain
+# transition, even in permissive mode, so the script never ran
+# Not an OverlayConfig of /product either: with a config.xml in the partition
+# OverlayConfig ignores android:isStatic, so every static overlay of /product
+# (PixelExperience, MindTheGapps) would stay disabled, and a configured overlay that is
+# missing in an edition stops zygote at boot
 PRODUCT_PACKAGES += \
     NavigationBarModeGesturalOverlay \
     NavigationBarMode3ButtonOverlay
-PRODUCT_COPY_FILES += \
-    vendor/aosp/config/init/pe_navigation_mode.rc:$(TARGET_COPY_OUT_SYSTEM_EXT)/etc/init/pe_navigation_mode.rc \
-    vendor/aosp/config/init/pe_navigation_mode.sh:$(TARGET_COPY_OUT_SYSTEM_EXT)/bin/pe_navigation_mode.sh
+PRODUCT_PRODUCT_PROPERTIES += \
+    ro.boot.vendor.overlay.theme=com.android.internal.systemui.navbar.gestural
 
 # Legacy TouchGestures requires a reviewed Android17 framework/service port.
 # Retain the historical package selection only as an explicit port candidate.
@@ -296,8 +301,8 @@ PRODUCT_PACKAGES += \
 endif
 endif
 
-# AOSP17 navigation mode is selected through compatible resource overlays
-# and Settings, not by spoofing ro.boot.vendor.overlay.theme.
+# AOSP17 navigation mode: gestures by default through ro.boot.vendor.overlay.theme,
+# see the navigation block above
 
 # Pixel customization
 TARGET_SUPPORTS_GOOGLE_RECORDER ?= true
