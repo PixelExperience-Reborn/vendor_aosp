@@ -11,6 +11,11 @@ WANTED = {"android.permission.READ_CONTACTS", "android.permission.WRITE_CONTACTS
 PHONE_AND_SMS = {"android.permission.READ_PHONE_STATE", "android.permission.READ_PHONE_NUMBERS",
                  "android.permission.READ_SMS", "android.permission.RECEIVE_SMS",
                  "android.permission.SEND_SMS"}
+# Quick Share advertises, scans and connects over Bluetooth Low Energy through Google Play services.
+NEARBY_DEVICES = {"android.permission.BLUETOOTH_ADVERTISE", "android.permission.BLUETOOTH_SCAN",
+                  "android.permission.BLUETOOTH_CONNECT", "android.permission.NEARBY_WIFI_DEVICES",
+                  # Android 17: the devices of the local network, for an app that targets SDK 37
+                  "android.permission.ACCESS_LOCAL_NETWORK"}
 
 
 class GmsContactsPermissionsTest(unittest.TestCase):
@@ -19,7 +24,7 @@ class GmsContactsPermissionsTest(unittest.TestCase):
                     for e in ET.parse(XML).getroot().findall("exception")}
         self.assertEqual(sorted(packages), ["com.google.android.gms",
                                             "com.google.android.syncadapters.contacts"])
-        self.assertEqual(packages["com.google.android.gms"], WANTED | PHONE_AND_SMS)
+        self.assertEqual(packages["com.google.android.gms"], WANTED | PHONE_AND_SMS | NEARBY_DEVICES)
         self.assertEqual(packages["com.google.android.syncadapters.contacts"], WANTED)
 
     def test_installed_to_product_only_with_gms(self):
