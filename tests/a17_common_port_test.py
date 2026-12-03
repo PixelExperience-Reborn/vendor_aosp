@@ -6,6 +6,7 @@ This checks product variable expansion and safety defaults, not Soong module
 existence, APK compatibility, permissions, or an Android product build.
 """
 from pathlib import Path
+import re
 import subprocess
 import tempfile
 import unittest
@@ -68,9 +69,13 @@ class HistoricalPeCommonOnAosp17(unittest.TestCase):
             "ro.adb.secure=", "persist.sys.usb.config=",
             "persist.sys.disable_rescue=true",
             "persist.sys.strictmode.disable=true",
-            "ro.boot.vendor.overlay.theme=",
         ):
             self.assertNotIn(forbidden, p.stdout, forbidden)
+        # The legacy theme list is not back: the default overlay property names only the
+        # gestural navigation overlay (tests/a17_navigation_mode_test.py)
+        themes = re.findall(r"ro\.boot\.vendor\.overlay\.theme=\S+", p.stdout)
+        self.assertEqual(themes, ["ro.boot.vendor.overlay.theme="
+                                  "com.android.internal.systemui.navbar.gestural"])
 
     def test_explicit_legacy_package_candidates_are_preserved(self):
         p = self.make(WITH_GMS="false", PE_A17_PORT_TOUCH_GESTURES="true",
