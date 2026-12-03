@@ -14,6 +14,16 @@
   The same goes for the phone and the SMS permissions of Google Play services:
   without them the sign-in did not recognise the SIM and the apps that ask for the
   code of a message did not get it.
+  And for the nearby devices: Quick Share (Nearby Sharing) advertises and scans over
+  Bluetooth Low Energy through Google Play services, and without BLUETOOTH_ADVERTISE,
+  BLUETOOTH_SCAN, BLUETOOTH_CONNECT and NEARBY_WIFI_DEVICES the discovery failed
+  with a SecurityException (MEDIUM_ERROR START_EXTENDED_DISCOVERING_FAILED).
+
+  Android 17 also protects the local network: an app that targets SDK 37 needs the
+  runtime permission ACCESS_LOCAL_NETWORK to talk to the devices of the Wi-Fi. Google Play
+  services (targetSdk 37) did not have it, Quick Share sent no mDNS query and the system
+  showed its device picker instead ("Choose a device to connect"); with it, the computers
+  on the network appear in the list of Quick Share.
 -->
 <exceptions>
     <exception package="com.google.android.gms">
@@ -30,6 +40,14 @@
         <permission name="android.permission.READ_SMS" fixed="false" />
         <permission name="android.permission.RECEIVE_SMS" fixed="false" />
         <permission name="android.permission.SEND_SMS" fixed="false" />
+        <!-- Nearby devices: Quick Share finds and talks to the devices around. -->
+        <permission name="android.permission.BLUETOOTH_ADVERTISE" fixed="false" />
+        <permission name="android.permission.BLUETOOTH_SCAN" fixed="false" />
+        <permission name="android.permission.BLUETOOTH_CONNECT" fixed="false" />
+        <permission name="android.permission.NEARBY_WIFI_DEVICES" fixed="false" />
+        <!-- Local network (Android 17): the devices of the Wi-Fi, for Quick Share and the
+             discovery of Google Cast. -->
+        <permission name="android.permission.ACCESS_LOCAL_NETWORK" fixed="false" />
     </exception>
     <exception package="com.google.android.syncadapters.contacts">
         <permission name="android.permission.READ_CONTACTS" fixed="false" />
