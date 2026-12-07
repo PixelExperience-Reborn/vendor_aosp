@@ -44,6 +44,7 @@ class SourceTest(unittest.TestCase):
             bp = (Path(d) / "out/Android.bp").read_text()
         self.assertIn('name: "LatinIMEGooglePrebuilt"', bp)
         self.assertIn("presigned: true", bp)
+        self.assertIn("preprocessed: true", bp)
         self.assertIn("product_specific: true", bp)
         self.assertIn('overrides: ["LatinIME"]', bp)
 

@@ -47,6 +47,9 @@ android_app_import {{
     name: "{module}",
     apk: "{apk}",
     presigned: true,
+    // As installed on Pixel: dex and JNI libraries stored uncompressed, the
+    // libraries 16 KB aligned, signed with v2+; the build must not touch it.
+    preprocessed: true,
     product_specific: true,
     // Gboard replaces the AOSP keyboard, as on Pixel.
     overrides: ["LatinIME"],
