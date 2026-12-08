@@ -28,7 +28,10 @@ VERIFIED_A17 = {
                 "config_bodyFontFamilyMedium", "config_clockFontFamily",
                 "config_defaultAutofillService", "config_defaultCredentialManagerHybridService",
                 "config_defaultDialer", "config_defaultSms", "config_systemContacts",
-                "config_systemGallery", "config_dreamsDefaultComponent"},
+                "config_systemGallery", "config_dreamsDefaultComponent",
+                "config_defaultContextualSearchPackageName", "config_defaultContextualSearchKey",
+                "config_defaultContextualSearchEnabled",
+                "config_defaultContextualSearchLegacyEnabled"},
     "com.android.providers.settings": {"def_immersive_mode_confirmations"},
     "com.android.launcher3": {"fallback_search_package_name"},
 }
@@ -123,6 +126,23 @@ class Aosp17OverlaysTest(unittest.TestCase):
         values = {e.get("name"): e.text for e in ET.parse(d / "res/values/config.xml").getroot()}
         self.assertEqual(values, {"fallback_search_package_name": "com.google.android.googlequicksearchbox"})
         self.assertIn('overrides: ["QuickSearchBox"],', (d / "Android.bp").read_text())
+
+    def test_circle_to_search(self):
+        """GApps edition: the Google app handles contextual search, with the
+        values of Pixel (PixelConfigOverlayCommon). Without a package the
+        system does not start ContextualSearchManagerService and a long press
+        of the navigation handle does nothing. The vanilla edition has no
+        Google app and leaves it unset."""
+        gms = {e.get("name"): e.text for e in ET.parse(
+            OVERLAYS / "FrameworksResPixelExperienceGms/res/values/config.xml").getroot()}
+        self.assertEqual({k: v for k, v in gms.items() if "ContextualSearch" in k}, {
+            "config_defaultContextualSearchPackageName": "com.google.android.googlequicksearchbox",
+            "config_defaultContextualSearchKey": "omni.entry_point",
+            "config_defaultContextualSearchEnabled": "omni.enable_cs_helper",
+            "config_defaultContextualSearchLegacyEnabled": "omni.enable_vis",
+        })
+        for f in (OVERLAYS / "FrameworksResPixelExperience/res").glob("values*/*.xml"):
+            self.assertNotIn("ContextualSearch", f.read_text(), f)
 
     def test_ntp_servers_of_china_keep_a_fallback(self):
         root = ET.parse(OVERLAYS / "FrameworksResPixelExperience/res/values-mcc460/config.xml").getroot()
