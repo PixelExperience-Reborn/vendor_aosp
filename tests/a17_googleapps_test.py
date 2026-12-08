@@ -1,17 +1,20 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: Apache-2.0
 """Google apps of the GApps edition reproduced from the official Pixel OTA
-(vendor/aosp/googleapps): Phone, Messages, Contacts, Calendar, Clock, Photos,
-Chrome and the Google WebView instead of the AOSP apps."""
-import base64
+(vendor/aosp/googleapps): Phone, Messages, Contacts, Calendar, Clock, Photos
+and Chrome instead of the AOSP apps; the WebView stays the AOSP one."""
+import gzip
 import hashlib
+import io
 import importlib.util
 import json
 from pathlib import Path
 import re
+import struct
 import tempfile
 import unittest
 import xml.etree.ElementTree as ET
+import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
 APPS = ROOT / "googleapps"
@@ -32,10 +35,53 @@ REPLACES = {
     # Browser2 is the "WebView Browser Tester" (org.chromium.webview_shell).
     "Chrome-Stub": ("com.android.chrome", ["Browser2"]),
     "TrichromeLibrary-Stub": ("com.google.android.trichromelibrary", []),
-    "WebViewGoogle-Stub": ("com.google.android.webview", ["webview"]),
 }
 PRIVILEGED = {"GoogleDialer", "PrebuiltBugle", "PrebuiltDeskClockGoogle"}
 HEX64 = r"^[0-9a-f]{64}$"
+
+
+def axml(elements: list[tuple[str, dict[int, tuple[int, int]]]]) -> bytes:
+    """A binary XML document of flat elements: [(name, {attribute resource ID: (type, data)})]."""
+    ids = sorted({i for _, attrs in elements for i in attrs})
+    strings = [f"a{i:x}" for i in ids] + sorted({name for name, _ in elements})
+    index = {s: n for n, s in enumerate(strings)}
+    data = b"".join(struct.pack("<H", len(s)) + s.encode("utf-16-le") + b"\0\0" for s in strings)
+    data += b"\0" * (-len(data) % 4)
+    offsets, o = [], 0
+    for s in strings:
+        offsets.append(o)
+        o += 2 + 2 * len(s) + 2
+    pool_header = 28 + 4 * len(strings)
+    pool = struct.pack("<HHIIIIII", 0x0001, 28, pool_header + len(data), len(strings), 0, 0,
+                       pool_header, 0) + struct.pack(f"<{len(strings)}I", *offsets) + data
+    res_map = struct.pack("<HHI", 0x0180, 8, 8 + 4 * len(ids)) + struct.pack(f"<{len(ids)}I", *ids)
+    body = b""
+    for name, attrs in elements:
+        a = b"".join(struct.pack("<iiiHBBI", -1, index[f"a{i:x}"], -1, 8, 0, t, d)
+                     for i, (t, d) in attrs.items())
+        body += struct.pack("<HHIiiiiHHHHHH", 0x0102, 16, 36 + len(a), 1, -1, -1, index[name],
+                            20, 20, len(attrs), 0, 0, 0) + a
+        body += struct.pack("<HHIiiii", 0x0103, 16, 24, 1, -1, -1, index[name])
+    doc = pool + res_map + body
+    return struct.pack("<HHI", 0x0003, 8, 8 + len(doc)) + doc
+
+
+def apk(multi_arch: bool = False, target_sdk: int = 36, abis: tuple[str, ...] = ()) -> bytes:
+    """A minimal APK: its manifest and a native library for each ABI."""
+    manifest = axml([("uses-sdk", {ext.ATTR_TARGET_SDK: (ext.TYPE_INT_DEC, target_sdk)}),
+                     ("application", {ext.ATTR_MULTI_ARCH: (ext.TYPE_INT_BOOLEAN,
+                                                            0xFFFFFFFF if multi_arch else 0)})])
+    out = io.BytesIO()
+    with zipfile.ZipFile(out, "w") as z:
+        z.writestr("AndroidManifest.xml", manifest)
+        for abi in abis:
+            z.writestr(f"lib/{abi}/libapp.so", b"\x7fELF")
+    return out.getvalue()
+
+
+# A stub and the compressed multiArch APK of a 64/32-bit build.
+STUB = apk()
+COMPRESSED = gzip.compress(apk(multi_arch=True, abis=("arm64-v8a", "armeabi-v7a")), mtime=0)
 
 
 def make_list(text: str, variable: str) -> list[str]:
@@ -106,7 +152,7 @@ class ModuleTest(unittest.TestCase):
 
     def _source(self, d: Path) -> tuple[Path, Path]:
         """A pinned source of two small files, both in a cache."""
-        files = {"app/A-Stub/A-Stub.apk": b"stub", "app/A/A.apk.gz": b"compressed apk"}
+        files = {"app/A-Stub/A-Stub.apk": STUB, "app/A/A.apk.gz": COMPRESSED}
         cache = d / "cache"
         for rel, data in files.items():
             sha = hashlib.sha256(data).hexdigest()
@@ -127,8 +173,8 @@ class ModuleTest(unittest.TestCase):
             source, cache = self._source(d)
             out = d / "proprietary"
             self.assertEqual(ext.main(["--source", str(source), "--out", str(out), "--cache", str(cache)]), 0)
-            self.assertEqual((out / "A-Stub/A-Stub.apk").read_bytes(), b"stub")
-            self.assertEqual((out / "A/A.apk.gz").read_bytes(), b"compressed apk")
+            self.assertEqual((out / "A-Stub/A-Stub.apk").read_bytes(), STUB)
+            self.assertEqual((out / "A/A.apk.gz").read_bytes(), COMPRESSED)
             self.assertIn('name: "A-Stub"', (out / "Android.bp").read_text())
             self.assertFalse((d / "proprietary.new").exists())
 
@@ -150,8 +196,63 @@ class ModuleTest(unittest.TestCase):
                 ext.main(["--source", str(source), "--out", str(out), "--cache", str(cache),
                           "--ota", str(d / "missing.zip")])
             self.assertEqual(sorted(p.relative_to(out) for p in out.rglob("*")), before)
-            self.assertEqual((out / "A/A.apk.gz").read_bytes(), b"compressed apk")
+            self.assertEqual((out / "A/A.apk.gz").read_bytes(), COMPRESSED)
             # No half-written copy is left next to it (Soong would read its Android.bp).
+            self.assertFalse((d / "proprietary.new").exists())
+
+
+class NativeAbiTest(unittest.TestCase):
+    """The package manager of a device that also runs 32-bit apps does not install a multiArch
+    app targeting SDK 35 or later without libraries for every native ABI."""
+
+    def test_manifest_values(self):
+        values = ext.manifest_values(axml([("uses-sdk", {ext.ATTR_TARGET_SDK: (ext.TYPE_INT_DEC, 36)})]))
+        self.assertEqual(values, {("uses-sdk", ext.ATTR_TARGET_SDK): (ext.TYPE_INT_DEC, 36)})
+
+    def test_installable_apps(self):
+        for name, data in (
+                ("64/32-bit multiArch", apk(True, 36, ("arm64-v8a", "armeabi-v7a"))),
+                ("compressed", gzip.compress(apk(True, 36, ("arm64-v8a", "armeabi-v7a")))),
+                ("64-bit only, not multiArch", apk(False, 36, ("arm64-v8a",))),
+                ("multiArch for an older SDK", apk(True, 34, ("arm64-v8a",))),
+                ("no native code", apk(True, 36)),
+                ("stub", STUB)):
+            with self.subTest(name):
+                ext.check_native_abis("app.apk.gz" if name == "compressed" else "app.apk", data)
+
+    def test_64_bit_only_multiarch_app_is_rejected(self):
+        # The Google WebView of a 64-bit only Pixel: disabled on the first boot, no WebView left.
+        for name, data in (("app.apk", apk(True, 36, ("arm64-v8a",))),
+                           ("app.apk.gz", gzip.compress(apk(True, 35, ("arm64-v8a",)))),
+                           ("app.apk", apk(True, 36, ("x86_64", "arm64-v8a", "armeabi-v7a")))):
+            with self.subTest(name), self.assertRaisesRegex(ext.ExtractError, "multiArch"):
+                ext.check_native_abis(name, data)
+
+    def test_unreadable_apk(self):
+        for name, data in (("app.apk", b"not a zip"), ("app.apk.gz", b"not gzip")):
+            with self.subTest(name), self.assertRaisesRegex(ext.ExtractError, "not a readable APK"):
+                ext.check_native_abis(name, data)
+
+    def test_extraction_stops_on_it(self):
+        with tempfile.TemporaryDirectory() as d:
+            d = Path(d)
+            bad = gzip.compress(apk(True, 36, ("arm64-v8a",)), mtime=0)
+            sha = hashlib.sha256(bad).hexdigest()
+            (d / "cache" / sha).mkdir(parents=True)
+            (d / "cache" / sha / "A.apk.gz").write_bytes(bad)
+            stub_sha = hashlib.sha256(STUB).hexdigest()
+            (d / "cache" / stub_sha).mkdir(parents=True)
+            (d / "cache" / stub_sha / "A-Stub.apk").write_bytes(STUB)
+            source = {"ota": SOURCE["ota"], "apps": [{
+                "module": "A-Stub", "privileged": False, "overrides": [],
+                "file": {"path": "app/A-Stub/A-Stub.apk", "size": len(STUB), "sha256": stub_sha},
+                "compressed": {"path": "app/A/A.apk.gz", "size": len(bad), "sha256": sha}}]}
+            (d / "source.json").write_text(json.dumps(source))
+            out = d / "proprietary"
+            with self.assertRaisesRegex(ext.ExtractError, "armeabi-v7a"):
+                ext.main(["--source", str(d / "source.json"), "--out", str(out),
+                          "--cache", str(d / "cache")])
+            self.assertFalse(out.exists())
             self.assertFalse((d / "proprietary.new").exists())
 
 
@@ -230,23 +331,20 @@ class FrameworkDefaultsTest(unittest.TestCase):
                 BY_MODULE["PrebuiltDeskClockGoogle"]["package"] + "/com.android.deskclock.Screensaver",
         })
 
-    def test_google_webview_is_the_default_implementation(self):
-        providers = ET.parse(self.OVERLAY / "res/xml/config_webview_packages.xml").getroot()
-        self.assertEqual(providers.tag, "webviewproviders")
-        available = [p for p in providers if p.get("availableByDefault") == "true"]
-        # The first provider available by default is the default one.
-        webview = BY_MODULE["WebViewGoogle-Stub"]
-        self.assertEqual(available[0].get("packageName"), webview["package"])
-        for p in providers:
-            with self.subTest(provider=p.get("packageName")):
-                self.assertTrue(p.get("packageName").startswith("com.google.android.webview"))
-                self.assertTrue(p.get("description"))
-                self.assertIsNone(p.get("isFallback"))
-                self.assertEqual(len(p.findall("signature")), 1)
-        # The installed Google WebView is signed with the certificate listed for it.
-        cert = base64.b64decode(available[0].find("signature").text)
-        self.assertEqual(hashlib.sha256(cert).hexdigest(), webview["signer_sha256"])
-
+    def test_the_aosp_webview_is_the_webview(self):
+        # No Google app replaces the AOSP WebView and no overlay changes the framework default
+        # (com.android.webview, frameworks/base config_webview_packages.xml): the first provider
+        # available by default is the WebView, so one that is not installed leaves none.
+        self.assertFalse((self.OVERLAY / "res/xml").exists())
+        for app in SOURCE["apps"]:
+            with self.subTest(module=app["module"]):
+                self.assertNotIn("webview", app["overrides"])
+                self.assertFalse(app["package"].startswith("com.google.android.webview"))
+        rro = (ROOT / "config/rro_overlays.mk").read_text()
+        self.assertNotIn("GoogleWebViewOverlay", rro)
+        self.assertFalse((ROOT / "rro_overlays/GoogleWebViewOverlay").exists())
+        overlays = [p for p in ROOT.rglob("config_webview_packages.xml") if ".git" not in p.parts]
+        self.assertEqual(overlays, [])
 
 if __name__ == "__main__":
     unittest.main()

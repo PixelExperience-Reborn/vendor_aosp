@@ -353,8 +353,8 @@ $(call inherit-product, vendor/gapps/$(TARGET_GAPPS_ARCH)/$(TARGET_GAPPS_ARCH)-v
 # Shown in the build information (lunch and the build server banners).
 CUSTOM_GAPPS := MindTheGapps
 # The Google apps instead of the AOSP ones, as on Pixel: Phone, Messages,
-# Contacts, Calendar, Clock, Photos, Chrome and the Google WebView
-# (googleapps/googleapps.mk). Reproduced from the official Pixel OTA pinned in
+# Contacts, Calendar, Clock, Photos and Chrome (googleapps/googleapps.mk); the
+# WebView stays the AOSP one. Reproduced from the official Pixel OTA pinned in
 # vendor/aosp/googleapps/google-apps-source.json by
 # vendor/aosp/googleapps/extract_google_apps.py: the build script runs it
 # before lunch and stops when it fails. Their modules exist only once it has

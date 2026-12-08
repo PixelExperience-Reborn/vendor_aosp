@@ -2,10 +2,15 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 # Google apps of the GApps edition, as on Pixel: Phone, Messages, Contacts,
-# Calendar, Clock, Photos, Chrome and the Google WebView. Each one overrides
-# the AOSP app it replaces, so these are not installed: Dialer, messaging,
-# Contacts, Calendar, DeskClock, Gallery2, Browser2 (WebView Browser Tester)
-# and webview (AOSP WebView).
+# Calendar, Clock, Photos and Chrome. Each one overrides the AOSP app it
+# replaces, so these are not installed: Dialer, messaging, Contacts, Calendar,
+# DeskClock, Gallery2 and Browser2 (WebView Browser Tester).
+#
+# The WebView is the AOSP one (webview, external/chromium-webview), not the
+# Google WebView of the Pixel OTA: that build has native libraries for
+# arm64-v8a only, and since Android 15 the package manager does not install a
+# multiArch app without libraries for every ABI the device runs natively
+# (arm64-v8a and armeabi-v7a here), which left the device without a WebView.
 #
 # The files are reproduced from the official Pixel OTA pinned in
 # google-apps-source.json by extract_google_apps.py (the build script runs it
@@ -21,17 +26,15 @@ PRODUCT_PACKAGES += \
     Photos \
     PrebuiltBugle \
     PrebuiltDeskClockGoogle \
-    TrichromeLibrary-Stub \
-    WebViewGoogle-Stub
+    TrichromeLibrary-Stub
 
-# Chrome, its Trichrome library and the Google WebView: the stub APKs above
+# Chrome and its Trichrome library: the stub APKs above
 # and the compressed APKs next to them, which the package manager decompresses
 # to /data on the first boot (product/app/<name>/<name>.apk.gz next to
 # product/app/<name>-Stub), as on Pixel.
 PRODUCT_COPY_FILES += \
     vendor/aosp/googleapps/proprietary/Chrome/Chrome.apk.gz:$(TARGET_COPY_OUT_PRODUCT)/app/Chrome/Chrome.apk.gz \
-    vendor/aosp/googleapps/proprietary/TrichromeLibrary/TrichromeLibrary.apk.gz:$(TARGET_COPY_OUT_PRODUCT)/app/TrichromeLibrary/TrichromeLibrary.apk.gz \
-    vendor/aosp/googleapps/proprietary/WebViewGoogle/WebViewGoogle.apk.gz:$(TARGET_COPY_OUT_PRODUCT)/app/WebViewGoogle/WebViewGoogle.apk.gz
+    vendor/aosp/googleapps/proprietary/TrichromeLibrary/TrichromeLibrary.apk.gz:$(TARGET_COPY_OUT_PRODUCT)/app/TrichromeLibrary/TrichromeLibrary.apk.gz
 
 # Privileged permissions of Phone, Messages and Clock, and the apps that are
 # not "stopped" on the first boot, as on Pixel.
@@ -40,7 +43,7 @@ PRODUCT_PACKAGES += \
     initial-package-stopped-states-google-apps.xml
 
 # Phone and Messages as the default phone and SMS apps, Contacts and Photos as
-# the system contacts and gallery apps, the Clock screen saver, and the Google
-# WebView as the WebView implementation (overlay/a17).
+# the system contacts and gallery apps and the Clock screen saver
+# (overlay/a17).
 PRODUCT_PACKAGES += \
     FrameworksResPixelExperienceGoogleApps

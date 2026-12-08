@@ -154,29 +154,6 @@
         "uncompressed_size": 167941248,
         "uncompressed_sha256": "06a2d30ebf679edc041cfb0bf8b48828979e066bbced751b3984ea0a49ea9462"
       }
-    },
-    {
-      "module": "WebViewGoogle-Stub",
-      "package": "com.google.android.webview",
-      "version": "145.0.7632.218",
-      "version_code": 763221804,
-      "signer_sha256": "6faf3c4140407473400934d117815a21af1cfefc5c0bee61c858bc3d72ba6fe5",
-      "privileged": false,
-      "overrides": [
-        "webview"
-      ],
-      "file": {
-        "path": "app/WebViewGoogle-Stub/WebViewGoogle-Stub.apk",
-        "size": 12701,
-        "sha256": "13042e716ea1f37c28aaa8d758a3d037ff3442a1d7394be22d9b9f383a2518d2"
-      },
-      "compressed": {
-        "path": "app/WebViewGoogle/WebViewGoogle.apk.gz",
-        "size": 79926489,
-        "sha256": "5bb51549633e4ad429d0e774e5f99a1c2770c4daa9fb0ff524204064347f5012",
-        "uncompressed_size": 175512567,
-        "uncompressed_sha256": "18bdbd4e15e226565b9772174b59c8ce58e56692c19d4a4be143395071c24162"
-      }
     }
   ]
 }

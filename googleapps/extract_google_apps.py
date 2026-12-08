@@ -3,35 +3,47 @@
 # SPDX-License-Identifier: Apache-2.0
 """Reproduce the Google apps of the GApps edition from an official Pixel full OTA.
 
-The apps (Phone, Messages, Contacts, Calendar, Clock, Photos, Chrome and the
-Google WebView) replace the AOSP ones, as on Pixel. Nothing is redistributed:
+The apps (Phone, Messages, Contacts, Calendar, Clock, Photos and Chrome)
+replace the AOSP ones, as on Pixel. Nothing is redistributed:
 google-apps-source.json pins the official OTA on dl.google.com (the one Gboard
 comes from) and every file, and this tool reads them straight out of the EROFS
 product partition inside payload.bin, downloading only the install operations
-that hold their blocks (about 400 MB, not the 3.7 GB OTA). The OTA, payload
+that hold their blocks (about 300 MB, not the 3.7 GB OTA). The OTA, payload
 and EROFS reader is the one of vendor/aosp/gboard/extract_gboard.py.
 
 Integrity:
 * the OTA size and the payload metadata (header, manifest and its signature)
   must have the pinned size and SHA-256;
 * every install operation's data must match its SHA-256 from the manifest;
-* every file must have the pinned size and SHA-256.
+* every file must have the pinned size and SHA-256;
+* an app the package manager would refuse is rejected: since Android 15 it
+  installs a multiArch app that targets SDK 35 or later only with native
+  libraries for every ABI the device runs natively
+  (INSTALL_FAILED_MULTI_ARCH_NOT_MATCH_ALL_NATIVE_ABIS), so such an app must
+  have armeabi-v7a libraries next to its arm64-v8a ones (x86 next to x86_64),
+  as mondrian also runs 32-bit apps. The Google WebView of a 64-bit only Pixel
+  is such an app: on the device it was disabled on the first boot and left no
+  WebView at all.
 
 Writes <out>/<module>/<file> and, once every file is verified, <out>/Android.bp
-(the modules are defined only then). Chrome, its Trichrome library and the
-Google WebView are installed as on Pixel: a stub APK and the compressed APK
+(the modules are defined only then). Chrome and its Trichrome library are
+installed as on Pixel: a stub APK and the compressed APK
 (*.apk.gz, installed by googleapps.mk) that the package manager decompresses
 on the first boot. With --cache the verified files are kept and reused.
 """
 from __future__ import annotations
 
 import argparse
+import gzip
 import hashlib
+import io
 import json
 import os
 from pathlib import Path
 import shutil
+import struct
 import sys
+import zipfile
 
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT.parent / "gboard"))
@@ -57,6 +69,95 @@ android_app_import {{
     }},
 }}
 """
+
+
+# Resource IDs of android:targetSdkVersion and android:multiArch
+# (frameworks/base/core/res/res/values/public*.xml).
+ATTR_TARGET_SDK = 0x01010270
+ATTR_MULTI_ARCH = 0x0101048E
+# The package manager requires the libraries of every native ABI from a
+# multiArch app that targets this SDK or later (PackageAbiHelperImpl).
+FORCE_MATCH_TARGET_SDK = 35
+# The 32-bit ABI a device that also runs 32-bit apps has next to a 64-bit one.
+PAIRED_ABIS = {"arm64-v8a": "armeabi-v7a", "x86_64": "x86"}
+# Binary XML chunks and typed values (frameworks/base/libs/androidfw ResourceTypes.h).
+RES_STRING_POOL_TYPE = 0x0001
+RES_XML_START_ELEMENT_TYPE = 0x0102
+RES_XML_RESOURCE_MAP_TYPE = 0x0180
+TYPE_STRING = 0x03
+TYPE_INT_DEC = 0x10
+TYPE_INT_HEX = 0x11
+TYPE_INT_BOOLEAN = 0x12
+
+
+def manifest_values(axml: bytes) -> dict[tuple[str, int], tuple[int, int]]:
+    """{(element, attribute resource ID): (value type, value data)} of a binary AndroidManifest.xml."""
+    strings: list[str] = []
+    res_ids: list[int] = []
+    values = {}
+    pos = struct.unpack_from("<H", axml, 2)[0]
+    while pos + 8 <= len(axml):
+        chunk_type, header_size, size = struct.unpack_from("<HHI", axml, pos)
+        if size < 8:
+            raise ValueError("malformed chunk")
+        if chunk_type == RES_STRING_POOL_TYPE:
+            count, _, flags, strings_start = struct.unpack_from("<IIII", axml, pos + 8)
+            utf8 = flags & 0x100
+            for offset in struct.unpack_from(f"<{count}I", axml, pos + header_size):
+                p = pos + strings_start + offset
+                if utf8:
+                    p += 2 if axml[p] & 0x80 else 1  # length in UTF-16 units
+                    n = axml[p]
+                    if n & 0x80:
+                        n, p = ((n & 0x7F) << 8) | axml[p + 1], p + 2
+                    else:
+                        p += 1
+                    strings.append(axml[p:p + n].decode("utf-8", "replace"))
+                else:
+                    n = struct.unpack_from("<H", axml, p)[0]
+                    p += 2
+                    if n & 0x8000:
+                        n, p = ((n & 0x7FFF) << 16) | struct.unpack_from("<H", axml, p)[0], p + 2
+                    strings.append(axml[p:p + 2 * n].decode("utf-16-le", "replace"))
+        elif chunk_type == RES_XML_RESOURCE_MAP_TYPE:
+            res_ids = list(struct.unpack_from(f"<{(size - header_size) // 4}I", axml, pos + header_size))
+        elif chunk_type == RES_XML_START_ELEMENT_TYPE:
+            _, name, attr_start, attr_size, attr_count = struct.unpack_from("<iiHHH", axml, pos + 16)
+            for i in range(attr_count):
+                a = pos + 16 + attr_start + i * attr_size
+                _, attr, raw, _, _, value_type, data = struct.unpack_from("<iiiHBBI", axml, a)
+                if 0 <= attr < len(res_ids):
+                    values[(strings[name], res_ids[attr])] = (
+                        (TYPE_STRING, raw) if raw >= 0 else (value_type, data))
+        pos += size
+    return values
+
+
+def check_native_abis(name: str, data: bytes) -> None:
+    """Rejects a multiArch app the package manager does not install on a 64/32-bit device."""
+    try:
+        if name.endswith(".gz"):
+            data = gzip.decompress(data)
+        with zipfile.ZipFile(io.BytesIO(data)) as apk:
+            values = manifest_values(apk.read("AndroidManifest.xml"))
+            abis = {n.split("/")[1] for n in apk.namelist()
+                    if n.startswith("lib/") and n.count("/") >= 2 and not n.endswith("/")}
+    except (OSError, EOFError, KeyError, IndexError, ValueError, struct.error, zipfile.BadZipFile) as e:
+        raise ExtractError(f"{name}: not a readable APK: {e}") from e
+    multi_arch = values.get(("application", ATTR_MULTI_ARCH), (TYPE_INT_BOOLEAN, 0))
+    target_sdk = values.get(("uses-sdk", ATTR_TARGET_SDK), (TYPE_INT_DEC, 0))
+    if multi_arch[0] != TYPE_INT_BOOLEAN or not multi_arch[1]:
+        return
+    # A preview codename targets the SDK after the last release.
+    sdk = target_sdk[1] if target_sdk[0] in (TYPE_INT_DEC, TYPE_INT_HEX) else FORCE_MATCH_TARGET_SDK
+    if sdk < FORCE_MATCH_TARGET_SDK:
+        return
+    missing = sorted(PAIRED_ABIS[a] for a in abis if a in PAIRED_ABIS and PAIRED_ABIS[a] not in abis)
+    if missing:
+        raise ExtractError(
+            f"{name}: multiArch app targeting SDK {sdk} with native libraries for "
+            f"{', '.join(sorted(abis))} but not {', '.join(missing)}: the package manager does not "
+            "install it on a device that also runs 32-bit apps")
 
 
 def sha256_file(path: Path) -> str:
@@ -135,6 +236,7 @@ def extract(source: dict, work: Path, cache: Path | None, local_ota: str | None)
         cached = cache / want["sha256"] / name if cache else None
         if cached and cached.is_file() and cached.stat().st_size == want["size"] \
                 and sha256_file(cached) == want["sha256"]:
+            check_native_abis(name, cached.read_bytes())
             place(cached, dst)
             print(f"[PASS] {name}: cached, sha256 {want['sha256']}")
             continue
@@ -145,6 +247,7 @@ def extract(source: dict, work: Path, cache: Path | None, local_ota: str | None)
         sha = hashlib.sha256(data).hexdigest()
         if len(data) != want["size"] or sha != want["sha256"]:
             raise ExtractError(f"{want['path']}: size {len(data)} sha256 {sha} is not the pinned file")
+        check_native_abis(name, data)
         dst.parent.mkdir(parents=True, exist_ok=True)
         dst.write_bytes(data)
         if cached:
