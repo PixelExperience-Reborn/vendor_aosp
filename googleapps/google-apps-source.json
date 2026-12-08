@@ -1,0 +1,182 @@
+{
+  "schema_version": 1,
+  "description": "Google apps of the GApps edition, from the official Pixel full OTA that Gboard comes from (Pixel 11, cubs). Nothing here is redistributed: extract_google_apps.py reads the files out of the product partition and downloads only their blocks.",
+  "ota": {
+    "file": "cubs-ota-cd1a.260618.001.a7-7f02515d.zip",
+    "url": "https://dl.google.com/dl/android/aosp/cubs-ota-cd1a.260618.001.a7-7f02515d.zip",
+    "size": 3755454832,
+    "sha256": "7f02515d03c4a89b669c8ba537bf307ac080500f8783341a06edc4a1d1a402eb",
+    "post_build": "google/cubs/cubs:17/CD1A.260618.001.A7/15768489:user/release-keys",
+    "post_security_patch_level": "2026-06-05",
+    "payload_metadata": {
+      "offset": 4437,
+      "size": 235947,
+      "sha256": "2fc2c2f939b851e8b3e800f50ac7e53a8e1f4901a7acdd750f6a045caf210351"
+    }
+  },
+  "apps": [
+    {
+      "module": "CalendarGooglePrebuilt",
+      "package": "com.google.android.calendar",
+      "version": "2026.03.0-857911644-release",
+      "version_code": 2018015783,
+      "signer_sha256": "f0fd6c5b410f25cb25c3b53346c8972fae30f8ee7411df910480ad6b2d60db83",
+      "privileged": false,
+      "overrides": [
+        "Calendar"
+      ],
+      "file": {
+        "path": "app/CalendarGooglePrebuilt/CalendarGooglePrebuilt.apk",
+        "size": 46935340,
+        "sha256": "6837c68121ceeda7f63a52de60c5493b3f95af4cfd75775f1c5ef52c82bcfad9"
+      }
+    },
+    {
+      "module": "GoogleContacts",
+      "package": "com.google.android.contacts",
+      "version": "4.74.28.876719826",
+      "version_code": 3266771,
+      "signer_sha256": "917f8719d4c2c892dbf26bbe2bdb179fff0e0ddbeb8ff9f31a4dd98bb4a4d25d",
+      "privileged": false,
+      "overrides": [
+        "Contacts"
+      ],
+      "file": {
+        "path": "app/GoogleContacts/GoogleContacts.apk",
+        "size": 33768650,
+        "sha256": "7d1e05907789620103f6b72434bb228bf3d1dd1f7a19e4dfe486620fec3bd483"
+      }
+    },
+    {
+      "module": "GoogleDialer",
+      "package": "com.google.android.dialer",
+      "version": "226.0.928208984",
+      "version_code": 19827468,
+      "signer_sha256": "e2d049f3a01192f620b1240615fa8c13badc553c22bc6fddfca45c84d8fc545d",
+      "privileged": true,
+      "overrides": [
+        "Dialer"
+      ],
+      "file": {
+        "path": "priv-app/GoogleDialer/GoogleDialer.apk",
+        "size": 86655353,
+        "sha256": "ae8159be93f7e429ab8a49107a79342d800ee423781aacc8604ab4528fa2620e"
+      }
+    },
+    {
+      "module": "Photos",
+      "package": "com.google.android.apps.photos",
+      "version": "7.67.0.882706237",
+      "version_code": 51413603,
+      "signer_sha256": "3d7a1223019aa39d9ea0e3436ab7c0896bfb4fb679f4de5fe7c23f326c8f994a",
+      "privileged": false,
+      "overrides": [
+        "Gallery2"
+      ],
+      "file": {
+        "path": "app/Photos/Photos.apk",
+        "size": 188444434,
+        "sha256": "2f76825441b2a397b8c8c4bb624fdfb18d85d2ac9fa0dea9f98e35faefa844ef"
+      }
+    },
+    {
+      "module": "PrebuiltBugle",
+      "package": "com.google.android.apps.messaging",
+      "version": "messages.android_20260417_00_RC10.phone_dynamic",
+      "version_code": 307085063,
+      "signer_sha256": "cc75526d6c0f80ac3b3a84eb44838440dbbe6b124443a7c7d7bd19182ac022c9",
+      "privileged": true,
+      "overrides": [
+        "messaging"
+      ],
+      "file": {
+        "path": "priv-app/PrebuiltBugle/PrebuiltBugle.apk",
+        "size": 168761203,
+        "sha256": "0eef4f36446e5957b93b2f18c41703b09e0bb6ece506349aa702e62fd009cb2b"
+      }
+    },
+    {
+      "module": "PrebuiltDeskClockGoogle",
+      "package": "com.google.android.deskclock",
+      "version": "8.7 (881990392)",
+      "version_code": 76060331,
+      "signer_sha256": "f0fd6c5b410f25cb25c3b53346c8972fae30f8ee7411df910480ad6b2d60db83",
+      "privileged": true,
+      "overrides": [
+        "DeskClock"
+      ],
+      "file": {
+        "path": "priv-app/PrebuiltDeskClockGoogle_76060331/PrebuiltDeskClockGoogle_76060331.apk",
+        "size": 18642912,
+        "sha256": "282bc9188e9a52078803141734dbaf1c417f29b90581e71106c28e722ae5de57"
+      }
+    },
+    {
+      "module": "Chrome-Stub",
+      "package": "com.android.chrome",
+      "version": "145.0.7632.218",
+      "version_code": 763221832,
+      "signer_sha256": "f0fd6c5b410f25cb25c3b53346c8972fae30f8ee7411df910480ad6b2d60db83",
+      "privileged": false,
+      "overrides": [
+        "Browser2"
+      ],
+      "file": {
+        "path": "app/Chrome-Stub/Chrome-Stub.apk",
+        "size": 16797,
+        "sha256": "dea8bbb813c21c05fc8998a79c6d28563cd82684dbd7dbbdec73d438d3a00693"
+      },
+      "compressed": {
+        "path": "app/Chrome/Chrome.apk.gz",
+        "size": 26592097,
+        "sha256": "d58b5393fa986d70bb285772418c9f2b3d7bf255116f5a52d29634b9f626eee9",
+        "uncompressed_size": 55225594,
+        "uncompressed_sha256": "21bef8d34fcce4acb06be1a31142ec42690838824552673670f5cc26b57a27d5"
+      }
+    },
+    {
+      "module": "TrichromeLibrary-Stub",
+      "package": "com.google.android.trichromelibrary",
+      "version": "145.0.7632.218",
+      "version_code": 763221832,
+      "signer_sha256": "b6198a8d5689b62b96a0aa3829ce2cc67d59497f78c469f8792b2cd9255490a1",
+      "privileged": false,
+      "overrides": [],
+      "file": {
+        "path": "app/TrichromeLibrary-Stub/TrichromeLibrary-Stub.apk",
+        "size": 12701,
+        "sha256": "6c7bd753bb8e215ad34a4acff03b73b410eba4778dac960ed02dab8210d8007b"
+      },
+      "compressed": {
+        "path": "app/TrichromeLibrary/TrichromeLibrary.apk.gz",
+        "size": 70905012,
+        "sha256": "3b8a2c1db9e469a1738a18660b6d3fd5292c79f8f2c30115f795ed38a4bc3791",
+        "uncompressed_size": 167941248,
+        "uncompressed_sha256": "06a2d30ebf679edc041cfb0bf8b48828979e066bbced751b3984ea0a49ea9462"
+      }
+    },
+    {
+      "module": "WebViewGoogle-Stub",
+      "package": "com.google.android.webview",
+      "version": "145.0.7632.218",
+      "version_code": 763221804,
+      "signer_sha256": "6faf3c4140407473400934d117815a21af1cfefc5c0bee61c858bc3d72ba6fe5",
+      "privileged": false,
+      "overrides": [
+        "webview"
+      ],
+      "file": {
+        "path": "app/WebViewGoogle-Stub/WebViewGoogle-Stub.apk",
+        "size": 12701,
+        "sha256": "13042e716ea1f37c28aaa8d758a3d037ff3442a1d7394be22d9b9f383a2518d2"
+      },
+      "compressed": {
+        "path": "app/WebViewGoogle/WebViewGoogle.apk.gz",
+        "size": 79926489,
+        "sha256": "5bb51549633e4ad429d0e774e5f99a1c2770c4daa9fb0ff524204064347f5012",
+        "uncompressed_size": 175512567,
+        "uncompressed_sha256": "18bdbd4e15e226565b9772174b59c8ce58e56692c19d4a4be143395071c24162"
+      }
+    }
+  ]
+}
