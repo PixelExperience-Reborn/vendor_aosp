@@ -11,4 +11,12 @@
          already has data keeps its own (Settings > Passwords, passkeys & accounts). -->
     <string name="config_defaultAutofillService" translatable="false">com.google.android.gms/.autofill.service.AutofillService</string>
     <string name="config_defaultCredentialManagerHybridService" translatable="false">com.google.android.gms/.auth.api.credentials.credman.service.RemoteService</string>
+    <!-- Circle to Search, as on Pixel (PixelConfigOverlayCommon): the Google app handles
+         contextual search. With a package set the system starts ContextualSearchManagerService,
+         which Launcher3 calls when the navigation handle or the home button is long pressed;
+         MindTheGapps declares the feature (com.google.android.feature.CONTEXTUAL_SEARCH). -->
+    <string name="config_defaultContextualSearchPackageName" translatable="false">com.google.android.googlequicksearchbox</string>
+    <string name="config_defaultContextualSearchKey" translatable="false">omni.entry_point</string>
+    <string name="config_defaultContextualSearchEnabled" translatable="false">omni.enable_cs_helper</string>
+    <string name="config_defaultContextualSearchLegacyEnabled" translatable="false">omni.enable_vis</string>
 </resources>
