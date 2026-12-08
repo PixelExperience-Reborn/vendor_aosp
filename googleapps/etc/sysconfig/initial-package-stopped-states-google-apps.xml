@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    SPDX-FileCopyrightText: PixelExperience-Reborn
+    SPDX-License-Identifier: Apache-2.0
+
+    Android 17 scans the system apps in the "stopped" state on the first boot
+    (config_stopSystemPackagesByDefault): they get no broadcasts until they
+    are opened. As on Pixel (google-initial-package-stopped-states.xml), these
+    Google apps start ready: Messages receives SMS and RCS before it is first
+    opened, and Chrome, Photos, Calendar and Contacts sync in the background.
+-->
+<config>
+    <initial-package-state package="com.android.chrome" stopped="false"/>
+    <initial-package-state package="com.google.android.apps.messaging" stopped="false"/>
+    <initial-package-state package="com.google.android.apps.photos" stopped="false"/>
+    <initial-package-state package="com.google.android.calendar" stopped="false"/>
+    <initial-package-state package="com.google.android.contacts" stopped="false"/>
+</config>

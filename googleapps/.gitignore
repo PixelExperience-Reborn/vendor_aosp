@@ -1,0 +1,3 @@
+# Reproduced from the official Pixel OTA by extract_google_apps.py, not in git.
+/proprietary/
+/proprietary.new/

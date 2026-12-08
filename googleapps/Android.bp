@@ -1,0 +1,23 @@
+// SPDX-FileCopyrightText: PixelExperience-Reborn
+// SPDX-License-Identifier: Apache-2.0
+//
+// Configuration of the Google apps of the GApps edition (googleapps.mk). The
+// apps themselves are reproduced from the official Pixel OTA by
+// extract_google_apps.py, which writes their modules to proprietary/.
+
+// Privileged permissions of Phone, Messages and Clock, as on Pixel.
+prebuilt_etc {
+    name: "privapp-permissions-google-apps.xml",
+    src: "etc/permissions/privapp-permissions-google-apps.xml",
+    sub_dir: "permissions",
+    product_specific: true,
+}
+
+// Messages, Chrome, Photos, Calendar and Contacts are not "stopped" on the
+// first boot, as on Pixel.
+prebuilt_etc {
+    name: "initial-package-stopped-states-google-apps.xml",
+    src: "etc/sysconfig/initial-package-stopped-states-google-apps.xml",
+    sub_dir: "sysconfig",
+    product_specific: true,
+}

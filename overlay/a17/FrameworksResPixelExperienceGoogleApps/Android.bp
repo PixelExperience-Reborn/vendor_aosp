@@ -1,0 +1,7 @@
+// SPDX-License-Identifier: Apache-2.0
+// Framework defaults of the Google apps of the GApps edition (googleapps/googleapps.mk).
+
+runtime_resource_overlay {
+    name: "FrameworksResPixelExperienceGoogleApps",
+    product_specific: true,
+}

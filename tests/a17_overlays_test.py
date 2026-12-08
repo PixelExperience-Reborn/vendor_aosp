@@ -26,7 +26,9 @@ VERIFIED_A17 = {
                 "config_enableAutoPowerModes", "config_icon_mask", "config_headlineFontFamily",
                 "config_headlineFontFamilyMedium", "config_bodyFontFamily",
                 "config_bodyFontFamilyMedium", "config_clockFontFamily",
-                "config_defaultAutofillService", "config_defaultCredentialManagerHybridService"},
+                "config_defaultAutofillService", "config_defaultCredentialManagerHybridService",
+                "config_defaultDialer", "config_defaultSms", "config_systemContacts",
+                "config_systemGallery", "config_dreamsDefaultComponent"},
     "com.android.providers.settings": {"def_immersive_mode_confirmations"},
     "com.android.launcher3": {"fallback_search_package_name"},
 }
@@ -37,8 +39,8 @@ NOT_HERE = {"global_device_configs_override", "config_globallyDisabledComponents
             "status_bar_height_default", "status_bar_height_portrait", "config_setColorTransformAccelerated",
             "config_persistentDataPackageName"}
 EXPECTED = {"FrameworksResPixelExperience", "FrameworksResPixelExperienceGms",
-            "SettingsProviderResPixelExperience", "ThemePickerResPixelExperience",
-            "Launcher3ResPixelExperienceGms"}
+            "FrameworksResPixelExperienceGoogleApps", "SettingsProviderResPixelExperience",
+            "ThemePickerResPixelExperience", "Launcher3ResPixelExperienceGms"}
 # Modules an overlay keeps out of the product (Android.bp overrides).
 OVERRIDES = {"Launcher3ResPixelExperienceGms": '"QuickSearchBox"'}
 

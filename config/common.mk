@@ -352,6 +352,17 @@ endif
 $(call inherit-product, vendor/gapps/$(TARGET_GAPPS_ARCH)/$(TARGET_GAPPS_ARCH)-vendor.mk)
 # Shown in the build information (lunch and the build server banners).
 CUSTOM_GAPPS := MindTheGapps
+# The Google apps instead of the AOSP ones, as on Pixel: Phone, Messages,
+# Contacts, Calendar, Clock, Photos, Chrome and the Google WebView
+# (googleapps/googleapps.mk). Reproduced from the official Pixel OTA pinned in
+# vendor/aosp/googleapps/google-apps-source.json by
+# vendor/aosp/googleapps/extract_google_apps.py: the build script runs it
+# before lunch and stops when it fails. Their modules exist only once it has
+# verified every file, and the apps, their permissions and their framework
+# defaults come together or not at all.
+ifneq ($(wildcard vendor/aosp/googleapps/proprietary/Android.bp),)
+$(call inherit-product, vendor/aosp/googleapps/googleapps.mk)
+endif
 endif
 
 # OTA module and init are paired above and only selected when the reviewed

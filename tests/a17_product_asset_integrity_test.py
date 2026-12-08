@@ -59,7 +59,7 @@ class PeProductAssetIntegrity(unittest.TestCase):
         for config in (AUDIO_MK, BOOT_MK, FONTS_MK, COMMON_MK):
             for path in vendor_sources(config):
                 # Reproduced from the official Pixel OTA before lunch, not in git.
-                if path.startswith("gboard/proprietary/"):
+                if path.startswith(("gboard/proprietary/", "googleapps/proprietary/")):
                     continue
                 full = ROOT / path
                 self.assertTrue(full.exists(), f"{config.name}: missing {path}")
