@@ -8,7 +8,6 @@ PRODUCT_PACKAGES += \
     PixelConfigOverlayCommon \
     TeleServiceOverlay \
     CaptivePortalLoginOverlay \
-    GoogleWebViewOverlay \
     TelecomOverlay \
     CellBroadcastServiceOverlay \
     SettingsGoogleOverlay \
