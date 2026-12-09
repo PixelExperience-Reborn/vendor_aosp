@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<resources>
+    <!-- The "Edit" action of a screenshot opens Markup directly, as on Pixel.
+         SystemUI uses it only while the activity is installed and otherwise
+         falls back to config_screenshotEditor, unset, which asks for an app. -->
+    <string name="config_preferredScreenshotEditor" translatable="false">com.google.android.markup/com.google.android.markup.AnnotateActivity</string>
+</resources>

@@ -43,7 +43,8 @@ PRODUCT_PACKAGES += \
     initial-package-stopped-states-google-apps.xml
 
 # Phone and Messages as the default phone and SMS apps, Contacts and Photos as
-# the system contacts and gallery apps and the Clock screen saver
-# (overlay/a17).
+# the system contacts and gallery apps and the Clock screen saver, and images
+# and videos opened in Files go to Photos (overlay/a17).
 PRODUCT_PACKAGES += \
-    FrameworksResPixelExperienceGoogleApps
+    FrameworksResPixelExperienceGoogleApps \
+    DocumentsUIResPixelExperienceGoogleApps

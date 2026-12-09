@@ -21,6 +21,7 @@ ANDROID_NS = "{http://schemas.android.com/apk/res/android}"
 
 VERIFIED_A17 = {
     "com.android.wallpaper": {"themed_icon_metadata_key"},
+    "com.android.systemui": {"config_preferredScreenshotEditor"},
     "android": {"config_enableMultiUserUI", "config_multiuserMaximumUsers",
                 "config_supportLongPressPowerWhenNonInteractive", "config_ntpServers",
                 "config_enableAutoPowerModes", "config_icon_mask", "config_headlineFontFamily",
@@ -33,7 +34,10 @@ VERIFIED_A17 = {
                 "config_defaultContextualSearchEnabled",
                 "config_defaultContextualSearchLegacyEnabled", "config_defaultNightMode"},
     "com.android.providers.settings": {"def_immersive_mode_confirmations"},
-    "com.android.launcher3": {"fallback_search_package_name"},
+    "com.android.launcher3": {"fallback_search_package_name", "wallpaper_picker_package"},
+    # Added to the overlayable DocumentsUICustomization of the PE DocumentsUI
+    # (packages/apps/DocumentsUI in the manifest), not android-17.0.0_r1.
+    "com.android.documentsui": {"preferred_viewer_package"},
 }
 # Legacy overlay/common names Android 17 does not define, or that belong to a
 # device tree, or to MindTheGapps' own overlays (config_persistentDataPackageName).
@@ -43,7 +47,9 @@ NOT_HERE = {"global_device_configs_override", "config_globallyDisabledComponents
             "config_persistentDataPackageName"}
 EXPECTED = {"FrameworksResPixelExperience", "FrameworksResPixelExperienceGms",
             "FrameworksResPixelExperienceGoogleApps", "SettingsProviderResPixelExperience",
-            "ThemePickerResPixelExperience", "Launcher3ResPixelExperienceGms"}
+            "ThemePickerResPixelExperience", "Launcher3ResPixelExperienceGms",
+            "Launcher3ResPixelExperience", "SystemUIResPixelExperienceGms",
+            "DocumentsUIResPixelExperienceGoogleApps"}
 # Modules an overlay keeps out of the product (Android.bp overrides).
 OVERRIDES = {"Launcher3ResPixelExperienceGms": '"QuickSearchBox"'}
 
@@ -134,6 +140,38 @@ class Aosp17OverlaysTest(unittest.TestCase):
         self.assertEqual(values, {"fallback_search_package_name": "com.google.android.googlequicksearchbox"})
         self.assertIn('overrides: ["QuickSearchBox"],', (d / "Android.bp").read_text())
 
+    def test_wallpaper_and_style_without_a_chooser(self):
+        """The home screen menu sends ACTION_SET_WALLPAPER to ThemePicker only,
+        whose single handler of it is CustomizationPickerActivity, so Live
+        wallpapers and Photos are not offered first. Both editions ship it."""
+        d = OVERLAYS / "Launcher3ResPixelExperience"
+        values = {e.get("name"): e.text for e in ET.parse(d / "res/values/config.xml").getroot()}
+        self.assertEqual(values, {"wallpaper_picker_package": "com.android.wallpaper"})
+        common = (ROOT / "config/common.mk").read_text()
+        self.assertRegex(common, r"PRODUCT_PACKAGES \+= \\\n    ThemePicker \\\n"
+                                 r"(    \w+ \\\n)*    Launcher3ResPixelExperience\n")
+
+    def test_screenshots_are_edited_in_markup(self):
+        """GApps edition: "Edit" of a screenshot opens Markup of MindTheGapps,
+        as on Pixel. config_preferredScreenshotEditor is used only while the
+        activity is installed (ActionIntentCreator); config_screenshotEditor
+        stays unset, so without Markup the chooser is offered."""
+        values = {e.get("name"): e.text for e in ET.parse(
+            OVERLAYS / "SystemUIResPixelExperienceGms/res/values/config.xml").getroot()}
+        self.assertEqual(values, {"config_preferredScreenshotEditor":
+                                  "com.google.android.markup/com.google.android.markup.AnnotateActivity"})
+
+    def test_files_opens_images_in_photos(self):
+        """Google apps: images and videos opened in Files go to Photos. The
+        string is overlayable only through DocumentsUICustomization."""
+        d = OVERLAYS / "DocumentsUIResPixelExperienceGoogleApps"
+        values = {e.get("name"): e.text for e in ET.parse(d / "res/values/config.xml").getroot()}
+        self.assertEqual(values, {"preferred_viewer_package": "com.google.android.apps.photos"})
+        overlay = ET.parse(d / "AndroidManifest.xml").getroot().find("overlay")
+        self.assertEqual(overlay.get(ANDROID_NS + "targetName"), "DocumentsUICustomization")
+        self.assertIn("    DocumentsUIResPixelExperienceGoogleApps",
+                      (ROOT / "googleapps/googleapps.mk").read_text())
+
     def test_circle_to_search(self):
         """GApps edition: the Google app handles contextual search, with the
         values of Pixel (PixelConfigOverlayCommon). Without a package the
@@ -172,9 +210,11 @@ class Aosp17OverlaysInProduct(unittest.TestCase):
     def test_vanilla_edition(self):
         packages = self.packages(WITH_GMS="false")
         self.assertLessEqual({"FrameworksResPixelExperience", "SettingsProviderResPixelExperience",
-                              "ThemePickerResPixelExperience", "ThemePicker", "ThemesStub"}, packages)
+                              "ThemePickerResPixelExperience", "ThemePicker", "ThemesStub",
+                              "Launcher3ResPixelExperience"}, packages)
         self.assertNotIn("FrameworksResPixelExperienceGms", packages)
         self.assertNotIn("Launcher3ResPixelExperienceGms", packages)
+        self.assertNotIn("SystemUIResPixelExperienceGms", packages)
 
     def test_gapps_edition(self):
         gapps = self.root / "vendor/gapps/arm64"
@@ -184,6 +224,7 @@ class Aosp17OverlaysInProduct(unittest.TestCase):
         self.assertLessEqual({"FrameworksResPixelExperience", "SettingsProviderResPixelExperience",
                               "FrameworksResPixelExperienceGms", "ThemePickerResPixelExperience",
                               "ThemePicker", "ThemesStub", "Launcher3ResPixelExperienceGms",
+                              "Launcher3ResPixelExperience", "SystemUIResPixelExperienceGms",
                               "Phonesky"}, packages)
 
 
