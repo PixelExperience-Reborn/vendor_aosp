@@ -186,6 +186,15 @@ PRODUCT_PACKAGES += \
 PRODUCT_COPY_FILES += \
     vendor/aosp/config/permissions/privapp-permissions-com.android.wallpaper.xml:$(TARGET_COPY_OUT_SYSTEM_EXT)/etc/permissions/privapp-permissions-com.android.wallpaper.xml
 
+# The system UI, the home screen and Settings are compiled ahead of time in
+# full. Without a profile they would be preopted with "verify" only and run
+# interpreted and JIT compiled until ART recompiles them during idle
+# maintenance, which stutters scrolling and app launches of a fresh install.
+PRODUCT_DEXPREOPT_SPEED_APPS += \
+    SystemUI \
+    Launcher3QuickStep \
+    Settings
+
 # GMS alone does not supply audited SystemUIGoogle/NexusLauncherRelease
 # modules. Never request preopt of absent or unreviewed privileged Google apps.
 ifeq ($(WITH_GMS),true)
