@@ -4,6 +4,11 @@
     <!-- Multiple users with the user switcher, up to 4 users (PE product). -->
     <bool name="config_enableMultiUserUI">true</bool>
     <integer name="config_multiuserMaximumUsers">4</integer>
+    <!-- Dark theme by default, from the first boot: until setup is complete the
+         system theme is this value alone (UiModeManagerService does not read the
+         setting then), so the setup wizard is dark too. The user changes it in
+         Settings as usual. -->
+    <integer name="config_defaultNightMode">2</integer>
     <!-- Long press of the power button also works with the screen off. -->
     <bool name="config_supportLongPressPowerWhenNonInteractive">true</bool>
     <!-- Pixel look: adaptive icons are cut to a circle everywhere (launcher,

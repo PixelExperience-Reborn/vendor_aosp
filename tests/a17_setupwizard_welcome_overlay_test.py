@@ -1,4 +1,5 @@
-"""The greeting of the Google setup wizard says the name of the ROM in every language."""
+"""The greeting of the Google setup wizard says the name of the ROM in every language:
+Pixel Experience Reborn, one word per line."""
 from pathlib import Path
 import unittest
 import xml.etree.ElementTree as ET
@@ -19,7 +20,7 @@ class WelcomeOverlayTest(unittest.TestCase):
         self.assertGreaterEqual(len(files), 81)  # default + the 80 languages of the wizard
         for f in files:
             strings = {s.get("name"): s.text for s in ET.parse(f).getroot().findall("string")}
-            self.assertEqual(strings, {"welcome_message": r"Pixel\nExperience"}, f)
+            self.assertEqual(strings, {"welcome_message": r"Pixel\nExperience\nReborn"}, f)
 
     def test_installed_only_with_gms(self):
         text = (ROOT / "config/common.mk").read_text()

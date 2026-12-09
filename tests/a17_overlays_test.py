@@ -31,7 +31,7 @@ VERIFIED_A17 = {
                 "config_systemGallery", "config_dreamsDefaultComponent",
                 "config_defaultContextualSearchPackageName", "config_defaultContextualSearchKey",
                 "config_defaultContextualSearchEnabled",
-                "config_defaultContextualSearchLegacyEnabled"},
+                "config_defaultContextualSearchLegacyEnabled", "config_defaultNightMode"},
     "com.android.providers.settings": {"def_immersive_mode_confirmations"},
     "com.android.launcher3": {"fallback_search_package_name"},
 }
@@ -88,6 +88,13 @@ class Aosp17OverlaysTest(unittest.TestCase):
         for key in ("config_headlineFontFamily", "config_headlineFontFamilyMedium",
                     "config_bodyFontFamily", "config_bodyFontFamilyMedium", "config_clockFontFamily"):
             self.assertIn(values[key], families, key)
+
+    def test_dark_theme_by_default(self):
+        """MODE_NIGHT_YES from the first boot, the setup wizard included: the
+        legacy PixelConfigOverlay2021 that set it is not built on Android 17."""
+        values = {e.get("name"): e.text for e in ET.parse(
+            OVERLAYS / "FrameworksResPixelExperience/res/values/config.xml").getroot()}
+        self.assertEqual(values["config_defaultNightMode"], "2")
 
     def test_default_wallpaper(self):
         """The PE default wallpaper (home and lock screen: Android 17 uses
