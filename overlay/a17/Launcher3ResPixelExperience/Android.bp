@@ -1,0 +1,8 @@
+// SPDX-License-Identifier: Apache-2.0
+// Launcher3 of both editions: "Wallpaper & style" (ThemePicker, config/common.mk)
+// opens without asking which app to use.
+
+runtime_resource_overlay {
+    name: "Launcher3ResPixelExperience",
+    product_specific: true,
+}

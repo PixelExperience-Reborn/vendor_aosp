@@ -1,0 +1,7 @@
+// SPDX-License-Identifier: Apache-2.0
+// SystemUI of the GApps edition: screenshots are edited in Markup (MindTheGapps).
+
+runtime_resource_overlay {
+    name: "SystemUIResPixelExperienceGms",
+    product_specific: true,
+}

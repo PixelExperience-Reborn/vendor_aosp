@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<resources>
+    <!-- Images and videos opened in Files go straight to Photos; "Open with"
+         still offers every app. preferred_viewer_package is an overlayable
+         string of the PE DocumentsUI (packages/apps/DocumentsUI). Photos has no
+         quick viewer (ACTION_QUICK_VIEW), so trusted_quick_viewer_package
+         cannot be used, and the "Always" choice of the platform is dropped
+         whenever another app that shows images is installed. -->
+    <string name="preferred_viewer_package" translatable="false">com.google.android.apps.photos</string>
+</resources>

@@ -105,14 +105,16 @@ endif
 # resource overlays with only the resources Android 17 still defines
 # (tests/a17_overlays_test.py). Doze and app standby need a cloud messaging
 # service, so they are on in the GApps edition only, like the Google app in the
-# hotseat search bar of Launcher3 (it overrides AOSP QuickSearchBox).
+# hotseat search bar of Launcher3 (it overrides AOSP QuickSearchBox) and Markup
+# as the editor of screenshots (MindTheGapps).
 PRODUCT_PACKAGES += \
     FrameworksResPixelExperience \
     SettingsProviderResPixelExperience
 ifeq ($(WITH_GMS),true)
 PRODUCT_PACKAGES += \
     FrameworksResPixelExperienceGms \
-    Launcher3ResPixelExperienceGms
+    Launcher3ResPixelExperienceGms \
+    SystemUIResPixelExperienceGms
 endif
 
 # Gesture navigation by default, as on Pixel (the setup wizard used to end with
@@ -179,10 +181,13 @@ PRODUCT_PACKAGES += \
 # holds the preset colors of the "Other colors" tab: Monochromatic (black and
 # white) and seven Rainbow colors. ThemePicker reads them from that package
 # only (ColorProvider); without it the tab stays empty.
+# Launcher3ResPixelExperience makes "Wallpaper & style" of the home screen menu
+# open it without asking which app to use, as Pixel Launcher does.
 PRODUCT_PACKAGES += \
     ThemePicker \
     ThemePickerResPixelExperience \
-    ThemesStub
+    ThemesStub \
+    Launcher3ResPixelExperience
 PRODUCT_COPY_FILES += \
     vendor/aosp/config/permissions/privapp-permissions-com.android.wallpaper.xml:$(TARGET_COPY_OUT_SYSTEM_EXT)/etc/permissions/privapp-permissions-com.android.wallpaper.xml
 

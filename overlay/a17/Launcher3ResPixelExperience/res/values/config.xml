@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<resources>
+    <!-- "Wallpaper & style" of the home screen menu sends ACTION_SET_WALLPAPER to
+         this package only, as Pixel Launcher does with its picker: ThemePicker
+         (com.android.wallpaper), whose single handler of that action is
+         com.android.customization.picker.CustomizationPickerActivity. Without it
+         every app that handles the action (Live wallpapers, Photos) is offered. -->
+    <string name="wallpaper_picker_package" translatable="false">com.android.wallpaper</string>
+</resources>

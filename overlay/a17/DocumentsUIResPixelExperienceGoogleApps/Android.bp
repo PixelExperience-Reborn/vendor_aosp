@@ -1,0 +1,7 @@
+// SPDX-License-Identifier: Apache-2.0
+// Files of the GApps edition: images and videos open in Photos (googleapps/googleapps.mk).
+
+runtime_resource_overlay {
+    name: "DocumentsUIResPixelExperienceGoogleApps",
+    product_specific: true,
+}

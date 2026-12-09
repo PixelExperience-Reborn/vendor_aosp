@@ -263,7 +263,8 @@ class ProductTest(unittest.TestCase):
         self.assertEqual(sorted(make_list(self.MK, "PRODUCT_PACKAGES")), sorted(
             list(BY_MODULE) + ["privapp-permissions-google-apps.xml",
                                "initial-package-stopped-states-google-apps.xml",
-                               "FrameworksResPixelExperienceGoogleApps"]))
+                               "FrameworksResPixelExperienceGoogleApps",
+                               "DocumentsUIResPixelExperienceGoogleApps"]))
 
     def test_compressed_apks_next_to_their_stubs(self):
         expected = sorted(
