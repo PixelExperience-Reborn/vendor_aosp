@@ -84,6 +84,18 @@ class Aosp17LauncherGmsContract(unittest.TestCase):
                 self.assertNotIn("NexusLauncherRelease",
                                  self.line_tokens(process.stdout, "DEXPREOPT"))
 
+    def test_system_ui_home_and_settings_are_compiled_ahead_of_time(self):
+        # Preopt with "speed": without it these AOSP apps get "verify" only and
+        # run interpreted on a fresh install (dexopt state "verify, prebuilt").
+        stub = "PRODUCT_PACKAGES += CI_GMS_FIXTURE\n"
+        for args, fixture in (({}, None), ({"WITH_GMS": "true"}, stub)):
+            with self.subTest(args=args):
+                p = self.product(args, gms_fixture=fixture)
+                self.assertEqual(p.returncode, 0, p.stderr)
+                preopt = self.line_tokens(p.stdout, "DEXPREOPT")
+                for module in ("SystemUI", "Launcher3QuickStep", "Settings"):
+                    self.assertEqual(preopt.count(module), 1, module)
+
     def test_full_and_phone_product_inherit_native_aosp_launcher_once(self):
         for kind in ("full", "phone"):
             with self.subTest(product=kind):
