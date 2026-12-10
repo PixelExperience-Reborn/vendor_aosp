@@ -1,0 +1,7 @@
+// SPDX-License-Identifier: Apache-2.0
+// System UI of both editions: lock screen shortcuts, flashlight and camera by default.
+
+runtime_resource_overlay {
+    name: "SystemUIResPixelExperience",
+    product_specific: true,
+}

@@ -21,7 +21,10 @@ ANDROID_NS = "{http://schemas.android.com/apk/res/android}"
 
 VERIFIED_A17 = {
     "com.android.wallpaper": {"themed_icon_metadata_key"},
-    "com.android.systemui": {"config_preferredScreenshotEditor"},
+    "com.android.systemui": {"config_preferredScreenshotEditor", "custom_lockscreen_shortcuts_enabled",
+                             "config_keyguardQuickAffordanceDefaults"},
+    "com.android.settings": {"config_wallpaper_picker_package", "config_wallpaper_picker_class",
+                             "config_styles_and_wallpaper_picker_class"},
     "android": {"config_enableMultiUserUI", "config_multiuserMaximumUsers",
                 "config_supportLongPressPowerWhenNonInteractive", "config_ntpServers",
                 "config_enableAutoPowerModes", "config_icon_mask", "config_headlineFontFamily",
@@ -49,7 +52,8 @@ EXPECTED = {"FrameworksResPixelExperience", "FrameworksResPixelExperienceGms",
             "FrameworksResPixelExperienceGoogleApps", "SettingsProviderResPixelExperience",
             "ThemePickerResPixelExperience", "Launcher3ResPixelExperienceGms",
             "Launcher3ResPixelExperience", "SystemUIResPixelExperienceGms",
-            "DocumentsUIResPixelExperienceGoogleApps"}
+            "DocumentsUIResPixelExperienceGoogleApps", "SystemUIResPixelExperience",
+            "SettingsResPixelExperience"}
 # Modules an overlay keeps out of the product (Android.bp overrides).
 OVERRIDES = {"Launcher3ResPixelExperienceGms": '"QuickSearchBox"'}
 
@@ -151,6 +155,31 @@ class Aosp17OverlaysTest(unittest.TestCase):
         self.assertRegex(common, r"PRODUCT_PACKAGES \+= \\\n    ThemePicker \\\n"
                                  r"(    \w+ \\\n)*    Launcher3ResPixelExperience\n")
 
+    def test_lock_screen_shortcuts(self):
+        """Both editions: the shortcuts of the lock screen can be chosen, each
+        slot also set to None, in Wallpaper & style. Until then the flashlight
+        is on the left and the camera on the right. Without
+        custom_lockscreen_shortcuts_enabled System UI keeps its defaults and
+        Settings shows no Shortcuts entry."""
+        root = ET.parse(OVERLAYS / "SystemUIResPixelExperience/res/values/config.xml").getroot()
+        self.assertEqual(root.find("bool[@name='custom_lockscreen_shortcuts_enabled']").text, "true")
+        defaults = root.find("string-array[@name='config_keyguardQuickAffordanceDefaults']")
+        self.assertEqual([i.text for i in defaults], ["bottom_start:flashlight", "bottom_end:camera"])
+        self.assertEqual(len(root), 2)
+
+    def test_settings_opens_wallpaper_and_style(self):
+        """The Shortcuts entry of the lock screen settings (and the power button
+        tip) send ACTION_SET_WALLPAPER to config_wallpaper_picker_package with
+        destination=quick_affordances; Settings, the AOSP value, has no activity
+        for it. The top level entry opens the same exported alias of
+        ThemePicker, the only handler of that action in its package."""
+        values = {e.get("name"): e.text for e in ET.parse(
+            OVERLAYS / "SettingsResPixelExperience/res/values/config.xml").getroot()}
+        picker = "com.android.customization.picker.CustomizationPickerActivity"
+        self.assertEqual(values, {"config_wallpaper_picker_package": "com.android.wallpaper",
+                                  "config_wallpaper_picker_class": picker,
+                                  "config_styles_and_wallpaper_picker_class": picker})
+
     def test_screenshots_are_edited_in_markup(self):
         """GApps edition: "Edit" of a screenshot opens Markup of MindTheGapps,
         as on Pixel. config_preferredScreenshotEditor is used only while the
@@ -211,7 +240,8 @@ class Aosp17OverlaysInProduct(unittest.TestCase):
         packages = self.packages(WITH_GMS="false")
         self.assertLessEqual({"FrameworksResPixelExperience", "SettingsProviderResPixelExperience",
                               "ThemePickerResPixelExperience", "ThemePicker", "ThemesStub",
-                              "Launcher3ResPixelExperience"}, packages)
+                              "Launcher3ResPixelExperience", "SystemUIResPixelExperience",
+                              "SettingsResPixelExperience"}, packages)
         self.assertNotIn("FrameworksResPixelExperienceGms", packages)
         self.assertNotIn("Launcher3ResPixelExperienceGms", packages)
         self.assertNotIn("SystemUIResPixelExperienceGms", packages)
@@ -225,6 +255,7 @@ class Aosp17OverlaysInProduct(unittest.TestCase):
                               "FrameworksResPixelExperienceGms", "ThemePickerResPixelExperience",
                               "ThemePicker", "ThemesStub", "Launcher3ResPixelExperienceGms",
                               "Launcher3ResPixelExperience", "SystemUIResPixelExperienceGms",
+                              "SystemUIResPixelExperience", "SettingsResPixelExperience",
                               "Phonesky"}, packages)
 
 
