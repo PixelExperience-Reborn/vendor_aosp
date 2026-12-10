@@ -106,10 +106,12 @@ endif
 # (tests/a17_overlays_test.py). Doze and app standby need a cloud messaging
 # service, so they are on in the GApps edition only, like the Google app in the
 # hotseat search bar of Launcher3 (it overrides AOSP QuickSearchBox) and Markup
-# as the editor of screenshots (MindTheGapps).
+# as the editor of screenshots (MindTheGapps). SystemUIResPixelExperience
+# makes the lock screen shortcuts choosable, flashlight and camera by default.
 PRODUCT_PACKAGES += \
     FrameworksResPixelExperience \
-    SettingsProviderResPixelExperience
+    SettingsProviderResPixelExperience \
+    SystemUIResPixelExperience
 ifeq ($(WITH_GMS),true)
 PRODUCT_PACKAGES += \
     FrameworksResPixelExperienceGms \
@@ -183,10 +185,13 @@ PRODUCT_PACKAGES += \
 # only (ColorProvider); without it the tab stays empty.
 # Launcher3ResPixelExperience makes "Wallpaper & style" of the home screen menu
 # open it without asking which app to use, as Pixel Launcher does.
+# SettingsResPixelExperience does the same for Settings: its top level entry
+# and the lock screen shortcuts entry, which opens the Shortcuts of ThemePicker.
 PRODUCT_PACKAGES += \
     ThemePicker \
     ThemePickerResPixelExperience \
     ThemesStub \
+    SettingsResPixelExperience \
     Launcher3ResPixelExperience
 PRODUCT_COPY_FILES += \
     vendor/aosp/config/permissions/privapp-permissions-com.android.wallpaper.xml:$(TARGET_COPY_OUT_SYSTEM_EXT)/etc/permissions/privapp-permissions-com.android.wallpaper.xml

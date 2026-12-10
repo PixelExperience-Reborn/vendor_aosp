@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<resources>
+    <!-- The wallpaper picker is Wallpaper & style (ThemePicker), as on Pixel.
+         The Shortcuts entry of the lock screen settings sends
+         ACTION_SET_WALLPAPER to this package with destination=quick_affordances,
+         and the AOSP value, Settings itself, has no activity for it. With the
+         styles class set, the top level entry is "Wallpaper & style" and opens
+         ThemePicker, as the home screen menu does (Launcher3ResPixelExperience). -->
+    <string name="config_wallpaper_picker_package" translatable="false">com.android.wallpaper</string>
+    <string name="config_wallpaper_picker_class" translatable="false">com.android.customization.picker.CustomizationPickerActivity</string>
+    <string name="config_styles_and_wallpaper_picker_class" translatable="false">com.android.customization.picker.CustomizationPickerActivity</string>
+</resources>

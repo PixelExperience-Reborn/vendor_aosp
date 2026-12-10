@@ -1,0 +1,7 @@
+// SPDX-License-Identifier: Apache-2.0
+// Settings of both editions: Wallpaper & style (ThemePicker) and its lock screen shortcuts.
+
+runtime_resource_overlay {
+    name: "SettingsResPixelExperience",
+    product_specific: true,
+}
