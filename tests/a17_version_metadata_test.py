@@ -72,6 +72,35 @@ class VersioningTests(unittest.TestCase):
             self.assertIn("org.pixelexperience.maintainer=LF5", p.stdout)
         self.assertNotIn("org.pixelexperience.maintainer=", self.evaluate())
 
+    def release(self, value=None):
+        with tempfile.TemporaryDirectory() as td:
+            mk = Path(td) / "Makefile"
+            mk.write_text(
+                "TARGET_PRODUCT := aosp_mondrian\n"
+                + (f"CUSTOM_RELEASE_VERSION := {value}\n" if value is not None else "")
+                + f"include {BRANDING}\n"
+                "all:\n"
+                "\t@printf '%s\\n' '$(PRODUCT_SYSTEM_PROPERTIES)'\n",
+                encoding="utf-8",
+            )
+            return subprocess.run(["make", "--no-print-directory", "-s", "-f", str(mk)],
+                                  text=True, capture_output=True, timeout=15)
+
+    def test_release_version(self):
+        p = self.release()
+        self.assertEqual(p.returncode, 0, p.stderr)
+        self.assertIn("org.pixelexperience.version.release=1.0", p.stdout)
+        for value in ("1.1", "2.0.1", "10.15"):
+            p = self.release(value)
+            self.assertEqual(p.returncode, 0, p.stderr)
+            self.assertIn(f"org.pixelexperience.version.release={value}", p.stdout)
+
+    def test_release_version_rejects_other_text(self):
+        for value in ("1.0 beta", "v1.0", "1.0-rc1", "1,0"):
+            p = self.release(value)
+            self.assertNotEqual(p.returncode, 0, value)
+            self.assertIn("CUSTOM_RELEASE_VERSION must be a release", p.stderr)
+
     def test_single_epoch_used(self):
         out = self.evaluate(epoch="0")
         self.assertIn("19700101-0000", out)

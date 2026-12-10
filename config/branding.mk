@@ -18,11 +18,24 @@ CUSTOM_PLATFORM_VERSION := 17.0
 CUSTOM_VERSION_PROP := seventeen
 CUSTOM_VERSION := PixelExperience_$(CUSTOM_BUILD)-$(CUSTOM_PLATFORM_VERSION)-$(CUSTOM_BUILD_DATE)-$(CUSTOM_BUILD_TYPE)
 
+# Release of PixelExperience Reborn, as 1.0, 1.1 or 1.0.1: shown next to the
+# build type on the Android version screen (Settings, PeFirmwareHeader). The
+# build server takes it from the version input of each build; other builds are
+# the release below. Digits and dots only: it is a system property value.
+CUSTOM_RELEASE_VERSION ?= 1.0
+ifneq ($(words $(CUSTOM_RELEASE_VERSION)),1)
+$(error CUSTOM_RELEASE_VERSION must be a release as 1.0, not '$(CUSTOM_RELEASE_VERSION)')
+endif
+ifneq ($(subst 0,,$(subst 1,,$(subst 2,,$(subst 3,,$(subst 4,,$(subst 5,,$(subst 6,,$(subst 7,,$(subst 8,,$(subst 9,,$(subst .,,$(CUSTOM_RELEASE_VERSION)))))))))))),)
+$(error CUSTOM_RELEASE_VERSION must be a release as 1.0, not '$(CUSTOM_RELEASE_VERSION)')
+endif
+
 # Product inheritance is the supported place for PE-specific system properties.
 # No fingerprint, signing-tag or ro.build.version.security_patch overrides.
 PRODUCT_SYSTEM_PROPERTIES += \
     org.pixelexperience.version=$(CUSTOM_VERSION_PROP) \
     org.pixelexperience.version.display=$(CUSTOM_VERSION) \
+    org.pixelexperience.version.release=$(CUSTOM_RELEASE_VERSION) \
     org.pixelexperience.build_date=$(CUSTOM_BUILD_DATE) \
     org.pixelexperience.build_date_utc=$(CUSTOM_BUILD_DATE_UTC) \
     org.pixelexperience.build_type=$(CUSTOM_BUILD_TYPE)
