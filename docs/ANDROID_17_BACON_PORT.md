@@ -12,7 +12,7 @@
 
 - `bacon: otapackage` delegates OTA production to AOSP, and then runs a packaging helper with the produced `INTERNAL_OTA_PACKAGE_TARGET`. If AOSP has no OTA rule, the target is supposed to fail instead of inventing an unsigned archive.
 - The helper requires a valid-looking A/B (`payload.bin` + `payload_properties.txt`) or recovery (`META-INF/com/google/android/update-binary`) ZIP, copies its bytes without modification, and writes `<PixelExperience_...>.zip.sha256sum`.
-- Existing ZIP with a *different* content digest is never overwritten. Same-content reruns are idempotent. Output names are restricted to `PixelExperience_*.zip`.
+- Existing ZIP with a *different* content digest is never overwritten. Same-content reruns are idempotent. Output names are restricted to `PixelExperience-Reborn-v<release>_*.zip`.
 - Does **not** generate, validate or rotate keys, create OTA payloads, invoke `sign_target_files_apks`, or assert that an OTA is installable.
 
 ## Still blocked

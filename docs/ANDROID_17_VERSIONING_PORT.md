@@ -12,7 +12,7 @@
 
 ## Patch scope
 
-1. `config/branding.mk`: retain `PixelExperience_...` filename identity and `org.pixelexperience.*` metadata, update ROM label to 17.0 / seventeen, derive the displayed date and epoch from one UTC source, optionally `SOURCE_DATE_EPOCH`, and use `PRODUCT_SYSTEM_PROPERTIES` (through the existing `common.mk` inheritance).
+1. `config/branding.mk`: name builds and packages `PixelExperience-Reborn-v<release>_<device>-...` and `org.pixelexperience.*` metadata, update ROM label to 17.0 / seventeen, derive the displayed date and epoch from one UTC source, optionally `SOURCE_DATE_EPOCH`, and use `PRODUCT_SYSTEM_PROPERTIES` (through the existing `common.mk` inheritance).
 2. Emit custom `org.pixelexperience.build_security_patch` **only if** AOSP `PLATFORM_SECURITY_PATCH` is defined in the product context. If it isn't, omit the optional PE alias, never invent a patch date. The canonical security level is AOSP's `ro.build.version.security_patch`.
 3. `build/core/main_version.mk`: retain a compatibility *no-op*; no overriding Android's fingerprint/build identity, signing tags, platform patch, or timestamps from this historical Makefile.
 4. `config/common.mk`: remove only `BUILD_UTC_DATE=0`, allowing normal AOSP 17 build timestamp handling.

@@ -34,7 +34,7 @@ class Packaging(unittest.TestCase):
         self.addCleanup(self.temp.cleanup)
         self.root = Path(self.temp.name)
         self.ota = self.root / 'upstream-ota.zip'
-        self.out = self.root / 'PixelExperience_mondrian-17.0-TEST-BETA.zip'
+        self.out = self.root / 'PixelExperience-Reborn-v1.0_mondrian-17.0-TEST-BETA.zip'
         fake_ota(self.ota)
 
     def test_copy_matches_original(self):
@@ -121,8 +121,16 @@ class Packaging(unittest.TestCase):
             bacon.create(self.ota, self.out)
 
     def test_invalid_name_rejected(self):
-        with self.assertRaisesRegex(ValueError, 'Invalid PE ZIP'):
-            bacon.create(self.ota, self.root / 'random.zip')
+        # The name of config/branding.mk only: with "Reborn" and the release.
+        for name in ('random.zip', 'PixelExperience_mondrian-17.0-TEST-BETA.zip',
+                     'PixelExperience-Reborn_mondrian-17.0-TEST-BETA.zip',
+                     'PixelExperience-Reborn-v_mondrian-17.0-TEST-BETA.zip'):
+            with self.assertRaisesRegex(ValueError, 'Invalid PE ZIP'):
+                bacon.create(self.ota, self.root / name)
+        for release in ('1.1', '2.0.1'):
+            out = self.root / f'PixelExperience-Reborn-v{release}_mondrian-17.0-TEST-BETA.zip'
+            bacon.create(self.ota, out)
+            self.assertEqual(out.read_bytes(), self.ota.read_bytes())
 
     def test_source_equals_target_rejected(self):
         fake_ota(self.out)
@@ -153,7 +161,7 @@ class Packaging(unittest.TestCase):
         shutil.copy2(ROOT / 'build/tasks/bacon.mk', build_root / 'vendor/aosp/build/tasks')
         mk = build_root / 'Makefile'
         mk.write_text('PRODUCT_OUT := '+str(self.root)+'\n'
-                      'CUSTOM_VERSION := PixelExperience_mondrian-17.0-TEST-BETA\n'
+                      'CUSTOM_VERSION := PixelExperience-Reborn-v1.0_mondrian-17.0-TEST-BETA\n'
                       'TARGET_DEVICE := mondrian\n'
                       'PRODUCT_MODEL := POCO F5 Pro\n'
                       'CUSTOM_BUILD_TYPE := OFFICIAL\n'
@@ -190,7 +198,7 @@ class Packaging(unittest.TestCase):
         import shutil
         shutil.copy2(ROOT / 'build/tasks/bacon.mk',build_root/'vendor/aosp/build/tasks')
         (build_root/'Makefile').write_text('PRODUCT_OUT := '+str(self.root)+'\n'
-                   'CUSTOM_VERSION := PixelExperience_mondrian-17.0-TEST-BETA\n'
+                   'CUSTOM_VERSION := PixelExperience-Reborn-v1.0_mondrian-17.0-TEST-BETA\n'
                    'include vendor/aosp/build/tasks/bacon.mk\n')
         p=subprocess.run(['make','bacon'],cwd=build_root,capture_output=True,text=True)
         self.assertNotEqual(p.returncode,0)

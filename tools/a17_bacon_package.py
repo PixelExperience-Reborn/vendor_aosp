@@ -17,7 +17,8 @@ import zipfile
 from pathlib import Path
 
 CHUNK = 1024 * 1024
-VALID_NAME = re.compile(r"^PixelExperience_[A-Za-z0-9_.-]+\.zip$")
+# PixelExperience-Reborn-v<release>_<device>-...: CUSTOM_VERSION of config/branding.mk.
+VALID_NAME = re.compile(r"^PixelExperience-Reborn-v[0-9]+(?:\.[0-9]+)*_[A-Za-z0-9_.-]+\.zip$")
 
 
 def sha256(path):
@@ -161,7 +162,7 @@ def summary(output, digest, info):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--ota', required=True, help='AOSP generated OTA ZIP')
-    parser.add_argument('--output', required=True, help='PixelExperience_*.zip in PRODUCT_OUT')
+    parser.add_argument('--output', required=True, help='PixelExperience-Reborn-v*_*.zip in PRODUCT_OUT')
     parser.add_argument('--info', action='append', default=[], metavar='KEY=VALUE',
                         help='a line of the build summary printed after the copy')
     args = parser.parse_args(argv)

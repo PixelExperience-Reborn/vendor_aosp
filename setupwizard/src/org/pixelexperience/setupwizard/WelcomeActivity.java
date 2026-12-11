@@ -25,7 +25,7 @@ import java.util.regex.Pattern;
  * and its dynamic colors, and returns RESULT_OK to go on with the setup.
  */
 public class WelcomeActivity extends Activity {
-    // PixelExperience_<device>-<platform version>-<date>-<time>-<build type>
+    // PixelExperience-Reborn-v<release>_<device>-<platform version>-<date>-<time>-<build type>
     private static final Pattern PLATFORM_VERSION = Pattern.compile("-(\\d+\\.\\d+)-");
 
     @Override

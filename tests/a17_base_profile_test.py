@@ -58,7 +58,7 @@ class Aosp17BaseProduct(unittest.TestCase):
         self.assertIn("PACKAGES=\n", p.stdout)
         self.assertIn("ro.control_privapp_permissions=enforce", p.stdout)
         self.assertIn("org.pixelexperience.version=seventeen", p.stdout)
-        self.assertIn("PixelExperience_generic_test-17.0-", p.stdout)
+        self.assertIn("PixelExperience-Reborn-v1.0_generic_test-17.0-", p.stdout)
         for forbidden in ("FaceUnlockService", "Aperture", "TouchGestures",
                           "SystemUIGoogle", "SettingsGoogle", "NexusLauncher"):
             self.assertNotIn(forbidden, p.stdout)
