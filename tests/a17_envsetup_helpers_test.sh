@@ -25,7 +25,7 @@ mka() {
 get_build_var() {
     case "$1" in
         TARGET_DEVICE) echo mondrian ;;
-        CUSTOM_VERSION) echo PixelExperience_mondrian-17.0-20261126-1200-BETA ;;
+        CUSTOM_VERSION) echo PixelExperience-Reborn-v1.0_mondrian-17.0-20261126-1200-BETA ;;
         PLATFORM_VERSION) echo 17 ;;
         TARGET_RELEASE) echo cp2a ;;
         PRODUCT_OUT) echo /nonexistent ;;
@@ -48,7 +48,7 @@ banner="$(cat "$banner_file")"
 assert_lunch 'aosp_mondrian|cp2a|userdebug'
 [[ "$CUSTOM_BUILD" == mondrian ]] || { echo "FAIL: CUSTOM_BUILD is <$CUSTOM_BUILD>" >&2; exit 1; }
 [[ "$banner" == *'17 (cp2a)'* ]] || { echo 'FAIL: banner without the release' >&2; exit 1; }
-[[ "$banner" == *'R E B O R N'* && "$banner" == *'PixelExperience_mondrian-17.0-20261126-1200-BETA'* ]] || {
+[[ "$banner" == *'R E B O R N'* && "$banner" == *'PixelExperience-Reborn-v1.0_mondrian-17.0-20261126-1200-BETA'* ]] || {
     echo 'FAIL: breakfast did not print the PE banner with the build version' >&2
     exit 1
 }
