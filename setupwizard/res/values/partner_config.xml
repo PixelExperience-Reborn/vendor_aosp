@@ -3,9 +3,16 @@
      SPDX-License-Identifier: Apache-2.0
 
      Partner configuration the setup wizard reads by name: the Material You
-     (Monet) colors of the wallpaper in every setup screen, as on Pixel. -->
+     (Monet) colors of the wallpaper in every setup screen, as on Pixel, and the
+     shape of the list groups of the glif_expressive theme (setupwizard.theme). -->
 <resources>
     <bool name="dynamic_color_enabled">true</bool>
     <bool name="full_dynamic_color_enabled">true</bool>
     <bool name="extended_partner_config_enabled">true</bool>
+    <!-- Outer corners of the first and last item of a list (Wi-Fi networks,
+         options): setupdesign RecyclerItemAdapter takes them only from this
+         partner value and draws them square without it. 20dp as the
+         preference groups of Settings (SettingsLib settingslib_preference_
+         corner_radius); the inner corners keep the 2dp of setupdesign. -->
+    <dimen name="setup_design_items_group_corner_radius">20dp</dimen>
 </resources>
