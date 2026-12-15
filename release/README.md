@@ -15,6 +15,7 @@ Each result was checked to equal the true merge of `r1` and the tag.
 | Tag | Bulletin | Patch level set here |
 | --- | --- | --- |
 | `android-security-17.0.0_r3` (tagged 2026-11-02) | up to September 2026 | `2026-09-01` |
+| `android-security-17.0.0_r4` (tagged 2026-12-01) | up to December 2026 | `2026-12-01` |
 
 The level is `-01`: it covers the Android platform fixes. The `-05` level also
 requires the kernel and closed-source vendor fixes of the month, which the
@@ -24,3 +25,10 @@ device tree).
 
 Each new tag: bring its fixes into the same projects, then update the flag
 value and this table.
+
+Fixes released only with `android-17.0.0_r2` (QPR2) are not in any
+`android-security-17.0.0_rN` tag. Every QPR2 security fix that can be traced to
+a commit between `r1` and `r2` is carried as a `cherry-pick -x` commit on the
+project's `bringup/a17-asb-2026-12-*` branch; where the code differs from QPR2,
+the commit message has a `Backport note:` that says what was adapted. QPR2 fixes
+with no traceable commit in AOSP are only covered by moving the base to `r2`.
