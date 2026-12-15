@@ -24,9 +24,12 @@ python_binary_host {
     srcs: ["patch_webview.py"],
 }
 
+// webview is an android_app_import, a device module of the common arch. A
+// genrule has no os or arch variant of its own, so srcs could not reach it:
+// device_common_srcs depends on its android/common variant.
 genrule {
     name: "webview_pe_apk",
-    srcs: [":webview"],
+    device_common_srcs: [":webview"],
     out: ["webview_pe.apk"],
     tools: ["pe_patch_webview"],
     cmd: "$(location pe_patch_webview) $(in) $(out)",

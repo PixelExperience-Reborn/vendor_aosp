@@ -341,7 +341,10 @@ class BuildRulesTest(unittest.TestCase):
         tool = self.module("python_binary_host", "pe_patch_webview")
         self.assertIn('main: "patch_webview.py"', tool)
         gen = self.module("genrule", "webview_pe_apk")
-        self.assertIn('srcs: [":webview"]', gen)
+        # webview is a device module of the common arch and a genrule has no
+        # variant: srcs cannot depend on it, device_common_srcs can.
+        self.assertIn('device_common_srcs: [":webview"]', gen)
+        self.assertNotRegex(gen, r'(?m)^    srcs:')
         self.assertIn('tools: ["pe_patch_webview"]', gen)
         self.assertIn('cmd: "$(location pe_patch_webview) $(in) $(out)"', gen)
         app = self.module("android_app_import", "webview_pe")
