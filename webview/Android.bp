@@ -1,0 +1,68 @@
+// SPDX-FileCopyrightText: PixelExperience-Reborn
+// SPDX-License-Identifier: Apache-2.0
+//
+// The AOSP WebView (webview, external/chromium-webview) with its Google Play
+// services client library told that it runs inside other apps.
+//
+// The library checks the meta-data com.google.android.gms.version in the
+// manifest of the app it runs in. For the WebView that app is whatever app
+// shows it, so the check throws in nearly every app and the app crashes: on
+// the first web page that uses barcode, text or face detection, WebOTP or
+// WebAuthn. patch_webview.py skips that one check in the bytecode, like the
+// "APK independent context" mode of the library. The checks that Google Play
+// services is installed, signed by Google and recent enough stay. The tool
+// refuses to write anything unless it finds exactly that check.
+//
+// The input is the webview module itself. No APK is committed here. The
+// result is signed with the same default dev certificate and replaces
+// webview (PRODUCT_PACKAGES in config/common.mk). Package and version stay
+// com.android.webview, the one provider of config_webview_packages.
+
+python_binary_host {
+    name: "pe_patch_webview",
+    main: "patch_webview.py",
+    srcs: ["patch_webview.py"],
+}
+
+genrule {
+    name: "webview_pe_apk",
+    srcs: [":webview"],
+    out: ["webview_pe.apk"],
+    tools: ["pe_patch_webview"],
+    cmd: "$(location pe_patch_webview) $(in) $(out)",
+}
+
+android_app_import {
+    name: "webview_pe",
+    apk: ":webview_pe_apk",
+    product_specific: true,
+    default_dev_cert: true,
+    overrides: ["webview"],
+    // The same as webview.
+    required: [
+        "libwebviewchromium_loader",
+        "libwebviewchromium_plat_support",
+    ],
+    optional_uses_libs: select(release_flag("RELEASE_PACKAGE_WEBVIEW_VERSION"), {
+        "133.0.6943.137": [
+            "androidx.window.extensions",
+            "android.ext.adservices",
+            "com.android.extensions.xr",
+        ],
+        "134.0.6998.135": [
+            "androidx.window.extensions",
+            "android.ext.adservices",
+            "com.android.extensions.xr",
+        ],
+        "140.0.7339.4": [
+            "androidx.window.extensions",
+            "android.ext.adservices",
+            "com.android.extensions.xr",
+        ],
+        default: [
+            "android.test.base",
+            "androidx.window.extensions",
+            "android.ext.adservices",
+        ],
+    }),
+}

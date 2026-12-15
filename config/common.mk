@@ -119,6 +119,13 @@ PRODUCT_PACKAGES += \
     SystemUIResPixelExperienceGms
 endif
 
+# The AOSP WebView with its Google Play services client library told that it runs
+# inside other apps, so the app that shows a web page no longer crashes on barcode
+# detection, WebOTP or WebAuthn. webview_pe overrides webview
+# (vendor/aosp/webview/Android.bp).
+PRODUCT_PACKAGES += \
+    webview_pe
+
 # Gesture navigation by default, as on Pixel (the setup wizard used to end with
 # three buttons)
 # The default mode is config_navBarInteractionMode, 0 in framework-res, but each mode

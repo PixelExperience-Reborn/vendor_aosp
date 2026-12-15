@@ -6,9 +6,10 @@
 # replaces, so these are not installed: Dialer, messaging, Contacts, Calendar,
 # DeskClock, Gallery2 and Browser2 (WebView Browser Tester).
 #
-# The WebView is the AOSP one (webview, external/chromium-webview), not the
-# Google WebView of the Pixel OTA: that build has native libraries for
-# arm64-v8a only, and since Android 15 the package manager does not install a
+# The WebView is the AOSP one (the webview of external/chromium-webview,
+# installed as webview_pe: vendor/aosp/webview), not the Google WebView of the
+# Pixel OTA: that build has native libraries for arm64-v8a only, and since
+# Android 15 the package manager does not install a
 # multiArch app without libraries for every ABI the device runs natively
 # (arm64-v8a and armeabi-v7a here), which left the device without a WebView.
 #
